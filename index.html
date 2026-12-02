@@ -142,8 +142,8 @@
       </div>
 
       <nav class="nav__links" aria-label="Primary">
-        <a href="#services">Services</a>
-        <a href="#categories">Equipment</a>
+        <a href="#">Products</a>
+        <a href="services.html">Services</a>
         <a href="#stats">Discover</a>
       </nav>
 
@@ -257,6 +257,21 @@
       <!-- ============ 3: STATEMENT + SERVICE CARDS (pinned) ============ -->
       <section class="statement" id="statement" data-statement>
         <div class="statement__stage">
+          <!-- side frames (desktop only): fade in, then swing out in 3D as the last card arrives -->
+          <div
+            class="statement__frame statement__frame--left"
+            data-statement-frame
+            aria-hidden="true"
+          >
+            <img src="assets/img/solar-frame-left.webp" alt="" />
+          </div>
+          <div
+            class="statement__frame statement__frame--right"
+            data-statement-frame
+            aria-hidden="true"
+          >
+            <img src="assets/img/solar-frame-right.webp" alt="" />
+          </div>
           <p class="statement__text display-md" data-statement-text>
             Smith Solar works alongside EPCs, developers, and asset owners early
             in the process, helping evaluate equipment options, project costs,
@@ -700,15 +715,13 @@
         <div class="cats__content container">
           <ul class="cats__list mono" data-cat-list>
             <li>
-              <button class="cats__item is-active" data-cat="0">
-                Electrical Equipment
-              </button>
-            </li>
-            <li>
               <button class="cats__item" data-cat="1">Solar Modules</button>
             </li>
             <li>
               <button class="cats__item" data-cat="2">Inverters</button>
+            </li>
+            <li>
+              <button class="cats__item" data-cat="5">Energy Storage</button>
             </li>
             <li>
               <button class="cats__item" data-cat="3">
@@ -719,7 +732,9 @@
               <button class="cats__item" data-cat="4">BOS</button>
             </li>
             <li>
-              <button class="cats__item" data-cat="5">Energy Storage</button>
+              <button class="cats__item is-active" data-cat="0">
+                Electrical Equipment
+              </button>
             </li>
             <span class="cats__dot" data-cat-dot aria-hidden="true"></span>
             <svg
@@ -805,12 +820,12 @@
             Good projects start early.<br />So do we.
           </h2>
           <div class="footer__ctas" data-foot-fade>
-            <a href="#" class="btn btn--white btn--xl"
+            <a href="#" class="btn btn--yellow btn--xl"
               ><span class="btn__label" data-label="Contact us"
                 >Contact us</span
               ></a
             >
-            <a href="#" class="btn btn--outline-dark btn--xl"
+            <a href="#" class="btn btn--outline-light btn--xl"
               ><span class="btn__label" data-label="Global locations"
                 >Global locations</span
               ></a
@@ -822,7 +837,10 @@
 
         <div class="footer__mid">
           <div class="footer__brand" data-foot-fade>
-            <span class="logo logo--xl logo--dark" role="img" aria-label="Smith"
+            <span
+              class="logo logo--xl logo--white"
+              role="img"
+              aria-label="Smith"
               ><svg class="logo__svg" viewBox="0 0 94 32" aria-hidden="true">
                 <use href="#smith-logo" /></svg
             ></span>

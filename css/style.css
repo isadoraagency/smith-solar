@@ -403,7 +403,7 @@ ul {
     box-shadow 0.6s var(--ease-out);
 }
 .nav__brand .logo {
-  --logo-w: 94px;
+  --logo-w: 120px;
   transition: color 0.6s var(--ease-out);
 }
 .nav__switch {
@@ -740,6 +740,28 @@ ul {
 .statement__btn {
   margin-top: -38px;
 }
+/* solar frames filling the side space; ~12.5vw of each shows, the rest sits off-screen */
+.statement__frame {
+  --fw: 50vh; /* frame width (image is 1040×1920, so ~92vh tall) */
+  position: absolute;
+  top: 50%;
+  z-index: -1; /* behind the heading and the cards (the stage is its own stacking context) */
+  width: var(--fw);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+.statement__frame--left {
+  left: calc(12.5vw - 0.842 * var(--fw)); /* the panel's outer edge sits 84% across the image */
+}
+.statement__frame--right {
+  right: calc(12.5vw - 0.842 * var(--fw));
+}
+.statement__frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  will-change: transform, opacity;
+}
 
 .svc-card {
   --cw: min(660px, calc(100vw - 2 * var(--gutter)));
@@ -838,7 +860,8 @@ ul {
   --corner: clamp(16px, 1.7vw, 24px);
   position: relative;
   overflow: hidden;
-  background: var(--yellow);
+  background: #181818;
+  color: var(--white);
   border-radius: var(--corner) var(--corner) 0 0;
   padding: clamp(90px, 7vw, 110px) 0 clamp(90px, 7.7vw, 112px);
 }
@@ -847,10 +870,10 @@ ul {
   right: -6%;
   top: 4%;
   width: min(1150px, 78vw);
-  mix-blend-mode: multiply;
-  opacity: 0.42;
+  mix-blend-mode: screen; /* light lines on the dark section */
+  opacity: 0.22;
   pointer-events: none;
-  filter: sepia(1) saturate(4) hue-rotate(-12deg) contrast(1.2);
+  filter: invert(1);
   will-change: transform;
 }
 .sourcing .container {
@@ -1022,6 +1045,9 @@ ul {
 }
 .dots-col i:last-child {
   margin: 0 0 -10px;
+}
+.sourcing .dots-col i {
+  background: rgba(47, 140, 255, 0.45);
 }
 
 /* ==========================================================================
@@ -1330,11 +1356,11 @@ ul {
 .footer {
   position: relative;
   overflow: hidden;
-  background-color: var(--yellow);
+  background-color: #181818;
   /* background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' opacity='0.8' width='76' height='76' viewBox='0 0 76 76'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.08'%3E%3Cpath d='M38 0v76M0 38h76'/%3E%3C/g%3E%3Cpath d='M38 31.5l2 4.5 4.5 2-4.5 2-2 4.5-2-4.5-4.5-2 4.5-2z' fill='%23fff' fill-opacity='.25'/%3E%3C/svg%3E"); */
   --bgy: 0px; /* scroll parallax, animated by JS */
   background-position: -2px calc(-2px + var(--bgy));
-  color: var(--ink);
+  color: var(--white);
 }
 /* Brighter copy of the grid, only visible in a soft circle around the cursor */
 .footer__glow {
@@ -1387,7 +1413,7 @@ ul {
   margin: clamp(56px, 4.6vw, 66px) 0 clamp(64px, 5.3vw, 76px);
   background-image: radial-gradient(
     circle,
-    rgba(14, 15, 16, 0.6) 0.65px,
+    rgba(255, 255, 255, 0.4) 0.65px,
     transparent 1px
   );
   background-size: 5px 2px;
@@ -1449,20 +1475,27 @@ ul {
   gap: 20px;
 }
 .footer__social a {
+  --sbg: var(--yellow); /* also fills the icons' cut-outs */
   display: grid;
   place-items: center;
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--blue);
-  color: var(--white);
+  background: var(--sbg);
+  color: #181818;
   transition:
     background-color 0.4s var(--ease-out),
     transform 0.6s var(--ease-out);
 }
 .footer__social a:hover {
-  background: var(--ink);
+  --sbg: var(--white);
   transform: translateY(-4px);
+}
+.footer__social [fill="#2f8cff"] {
+  fill: var(--sbg);
+}
+.footer__social [stroke="#2f8cff"] {
+  stroke: var(--sbg);
 }
 .footer__social svg {
   width: 22px;
@@ -1505,6 +1538,9 @@ ul {
 
 @media (max-width: 900px) {
   .hide-sm {
+    display: none;
+  }
+  .statement__frame {
     display: none;
   }
   .nav__links {

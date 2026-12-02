@@ -478,6 +478,39 @@
     const track = $("[data-track]");
     const cards = $$("[data-card]", track);
     const btn = $("[data-track-btn]");
+    const frames = $$("[data-statement-frame]", section);
+    const frameImgs = frames.map((f) => f.firstElementChild);
+
+    // Side frames: fade in as the section arrives, then one slow linear 3D turn
+    // (on the outer hinge) across the whole statement + cards scroll, leaving
+    // the viewport as the last card lands. Created after the pin below.
+    const initFrames = () => {
+      if (!frames.length) return;
+      gsap.fromTo(frames, { autoAlpha: 0 }, {
+        autoAlpha: 1,
+        ease: "none",
+        scrollTrigger: { trigger: section, start: "top 85%", end: "top top", scrub: true },
+      });
+      gsap.set(frameImgs, {
+        transformPerspective: 1200,
+        transformOrigin: (i) => (i ? "100% 50%" : "0% 50%"), // hinge on the outer edge
+      });
+      gsap
+        .timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom", // section enters…
+            end: () => "+=" + (window.innerHeight + travel() * 1.12), // …until it unpins
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        })
+        .fromTo(frameImgs,
+          { rotationY: (i) => (i ? 8 : -8), x: 0 },
+          { rotationY: (i) => (i ? -50 : 50), x: (i) => (i ? 1 : -1) * window.innerWidth * 0.03, duration: 1 }, 0)
+        .to(frameImgs, { opacity: 0, duration: 0.15 }, 0.85);
+    };
 
     // Quick word reveal as the section arrives
     const split = SplitText.create(text, { type: "words", mask: "words" });
@@ -575,6 +608,8 @@
       })
       .to(track, { y: () => -travel(), duration: 1, ease: "none" })
       .to({}, { duration: 0.12 }); // brief hold with last card centred before unpinning
+
+    initFrames();
   }
 
   /* ------------------------------------------------------------------------
