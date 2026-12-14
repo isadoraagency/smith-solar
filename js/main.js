@@ -59,6 +59,32 @@
   }
 
   /* ------------------------------------------------------------------------
+     Discover dropdown — CSS opens it on hover/keyboard focus; this keeps
+     aria-expanded in step and lets a first tap open it on touch screens.
+     ------------------------------------------------------------------------ */
+  function initDropdown() {
+    const hover = window.matchMedia("(hover: hover)");
+    $$("[data-drop]").forEach((drop) => {
+      const btn = $(".nav__drop-btn", drop);
+      const set = (open) => {
+        drop.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+      };
+      // mouse only: a touch tap also fires enter/leave, which would close it straight away
+      drop.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && btn.setAttribute("aria-expanded", "true"));
+      drop.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && set(false));
+      btn.addEventListener("click", (e) => {
+        if (hover.matches || drop.classList.contains("is-open")) return; // follow the link
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        set(true);
+      });
+      document.addEventListener("click", (e) => !drop.contains(e.target) && set(false));
+      document.addEventListener("keydown", (e) => e.key === "Escape" && set(false));
+    });
+  }
+
+  /* ------------------------------------------------------------------------
      Mobile menu
      ------------------------------------------------------------------------ */
   const menuBtn = $(".nav__menu");
@@ -470,6 +496,154 @@
   }
 
   /* ------------------------------------------------------------------------
+     3 — Statement backdrop: a line-drawn solar farm on a canvas.
+     Rows of fixed-tilt tables run off to the left and recede to the right.
+     The camera drifts with the scroll (near rows travel further than far
+     ones: parallax) and every table turns towards the cursor, the far rows
+     a beat later so the motion rolls down the field.
+     ------------------------------------------------------------------------ */
+  function solarFarm(canvas) {
+    const ctx = canvas.getContext("2d");
+    const D2R = Math.PI / 180;
+    const ASPECT = 0.224; // scene box height ÷ width; the box is scaled to the canvas height
+    const ROWS = 24;
+    const PITCH = 7.4; // row-to-row spacing (m)
+    const LEN = 12; // table length along the row
+    const SLANT = 3.8; // table height up the slope
+    const TILT = 48; // degrees from horizontal
+    const LOW = 1; // height of the low edge
+    const START = [2.5, 7.2]; // x, z of the nearest table's right end
+    const F = 0.66, OX = 0.2, OY = 0.95; // focal length + principal point, in scene-box units
+    const MOD_L = 1.15, MODS_W = 2, CELLS_L = 6, CELLS_W = 10;
+    const INK = { frame: "#bfbfbf", seam: "#c9c9c9", cell: "#dadada" };
+    const paper = getComputedStyle(canvas.closest("section")).backgroundColor;
+
+    const a = 51 * D2R;
+    const ALONG = [-Math.cos(a), 0, Math.sin(a)]; // along a row, receding left
+    const ACROSS = [Math.sin(a), 0, Math.cos(a)]; // row to row, receding right
+    const cam = { x: 0, y: 1.15, z: 0 };
+    const goal = { yaw: 0, tilt: 0 };
+    const rows = Array.from({ length: ROWS }, (_, i) => ({
+      i, yaw: 0, tilt: TILT, lag: 0.085 / (1 + i * 0.09), // far rows follow later
+    }));
+    let W = 0, H = 0, dpr = 1, unit = 1, x0 = 0, dirty = true, active = false;
+
+    function resize() {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = canvas.clientWidth;
+      H = canvas.clientHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      unit = H / ASPECT; // scene width at this height
+      x0 = W - unit; // right-aligned, so the far rows always reach the right edge
+      dirty = true;
+    }
+
+    const proj = (p) => {
+      const z = Math.max(0.1, p[2] - cam.z);
+      return [x0 + OX * unit + (F * unit * (p[0] - cam.x)) / z, OY * H - (F * unit * (p[1] - cam.y)) / z, z];
+    };
+
+    // a table's frame of reference: centre, along-row axis u, up-slope axis v
+    function table(r) {
+      const bx = START[0] + ACROSS[0] * r.i * PITCH;
+      const bz = START[1] + ACROSS[2] * r.i * PITCH;
+      const C = [bx + (ALONG[0] * LEN) / 2, LOW + (SLANT / 2) * Math.sin(TILT * D2R), bz + (ALONG[2] * LEN) / 2];
+      const cy = Math.cos(r.yaw * D2R), sy = Math.sin(r.yaw * D2R);
+      const yaw = (v) => [v[0] * cy - v[2] * sy, v[1], v[0] * sy + v[2] * cy];
+      const u = yaw(ALONG), d = yaw(ACROSS), t = r.tilt * D2R;
+      const v = [d[0] * Math.cos(t), Math.sin(t), d[2] * Math.cos(t)];
+      const at = (s, b) => [C[0] + u[0] * s + v[0] * b, C[1] + v[1] * b, C[2] + u[2] * s + v[2] * b];
+      return { u, at };
+    }
+
+    function draw() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineJoin = "round";
+      const hl = LEN / 2, hw = SLANT / 2;
+      const mods = Math.round(LEN / MOD_L);
+      const nL = mods * CELLS_L, nW = MODS_W * CELLS_W;
+      const seg = (p, q) => { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); };
+      const stroke = (color, width) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke(); };
+      const outline = (c) => { ctx.beginPath(); c.forEach((p, n) => (n ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); };
+
+      for (let k = rows.length - 1; k >= 0; k--) { // far → near, each table hides what is behind it
+        const g = table(rows[k]);
+        const s = (F * unit) / proj(g.at(-hl, 0))[2] / 100; // px per cm at the near end
+        // posts first: the table covers their tops
+        ctx.beginPath();
+        for (let x = -hl + 0.6; x < hl; x += 4.2) {
+          const t = g.at(x, 0);
+          for (const o of [-0.06, 0.06]) {
+            const px = t[0] + g.u[0] * o, pz = t[2] + g.u[2] * o;
+            seg(proj([px, 0, pz]), proj([px, t[1], pz]));
+          }
+        }
+        stroke(INK.frame, Math.max(0.6, Math.min(2, s * 1.3)));
+        // face, filled with the page colour
+        const corners = [g.at(-hl, -hw), g.at(hl, -hw), g.at(hl, hw), g.at(-hl, hw)].map(proj);
+        outline(corners);
+        ctx.fillStyle = paper;
+        ctx.fill();
+        // cells (skipped once a table is too small to read them)
+        if (s > 0.3) {
+          ctx.beginPath();
+          for (let n = 1; n < nL; n++) if (n % CELLS_L) { const x = -hl + (LEN * n) / nL; seg(proj(g.at(x, -hw)), proj(g.at(x, hw))); }
+          for (let n = 1; n < nW; n++) if (n % CELLS_W) { const y = -hw + (SLANT * n) / nW; seg(proj(g.at(-hl, y)), proj(g.at(hl, y))); }
+          stroke(INK.cell, Math.max(0.4, Math.min(1, s * 0.45)));
+        }
+        // module seams
+        ctx.beginPath();
+        for (let n = 1; n < mods; n++) { const x = -hl + (LEN * n) / mods; seg(proj(g.at(x, -hw)), proj(g.at(x, hw))); }
+        for (let n = 1; n < MODS_W; n++) { const y = -hw + (SLANT * n) / MODS_W; seg(proj(g.at(-hl, y)), proj(g.at(hl, y))); }
+        stroke(INK.seam, Math.max(0.55, Math.min(1.8, s)));
+        // outer frame
+        outline(corners);
+        stroke(INK.frame, Math.max(0.7, Math.min(2.6, s * 1.7)));
+      }
+    }
+
+    // only works while the section is on screen
+    gsap.ticker.add(() => {
+      if (!active) return;
+      let moving = false;
+      rows.forEach((r) => {
+        const dy = goal.yaw - r.yaw, dt = TILT + goal.tilt - r.tilt;
+        if (Math.abs(dy) > 0.01 || Math.abs(dt) > 0.01) {
+          r.yaw += dy * r.lag;
+          r.tilt += dt * r.lag;
+          moving = true;
+        }
+      });
+      if (moving || dirty) {
+        draw();
+        dirty = false;
+      }
+    });
+
+    resize();
+    return {
+      resize,
+      setActive(on) {
+        active = on;
+        dirty = true;
+      },
+      // section progress 0 → 1: the camera trucks right and rises a little
+      scroll(p) {
+        cam.x = (p - 0.3) * 1.6;
+        cam.y = 1.12 + 0.22 * p;
+        dirty = true;
+      },
+      // pointer in -1 … 1: tables turn left/right and tip up/down towards it
+      point(nx, ny) {
+        goal.yaw = nx * 14;
+        goal.tilt = ny * 9;
+      },
+    };
+  }
+
+  /* ------------------------------------------------------------------------
      3 — Statement: text reveal, then pinned card stack with 3D flip
      ------------------------------------------------------------------------ */
   function initStatement() {
@@ -478,38 +652,36 @@
     const track = $("[data-track]");
     const cards = $$("[data-card]", track);
     const btn = $("[data-track-btn]");
-    const frames = $$("[data-statement-frame]", section);
-    const frameImgs = frames.map((f) => f.firstElementChild);
+    const farmCanvas = $("[data-farm]", section);
 
-    // Side frames: fade in as the section arrives, then one slow linear 3D turn
-    // (on the outer hinge) across the whole statement + cards scroll, leaving
-    // the viewport as the last card lands. Created after the pin below.
-    const initFrames = () => {
-      if (!frames.length) return;
-      gsap.fromTo(frames, { autoAlpha: 0 }, {
-        autoAlpha: 1,
-        ease: "none",
-        scrollTrigger: { trigger: section, start: "top 85%", end: "top top", scrub: true },
+    // Solar farm backdrop: sits in the pinned stage, so it holds still until
+    // the last card leaves. Created after the pin below.
+    const initFarm = () => {
+      if (!farmCanvas) return;
+      const farm = solarFarm(farmCanvas);
+      const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top bottom", // section enters…
+        end: () => "+=" + (window.innerHeight + travel() * 1.12), // …until it unpins
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          farm.scroll(self.progress);
+          if (!finePointer) farm.point((self.progress - 0.5) * 1.4, 0); // touch: tables sweep with the scroll
+        },
+        onToggle: (self) => farm.setActive(self.isActive),
+        onRefresh: (self) => {
+          farm.resize();
+          farm.scroll(self.progress);
+        },
       });
-      gsap.set(frameImgs, {
-        transformPerspective: 1200,
-        transformOrigin: (i) => (i ? "100% 50%" : "0% 50%"), // hinge on the outer edge
-      });
-      gsap
-        .timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: section,
-            start: "top bottom", // section enters…
-            end: () => "+=" + (window.innerHeight + travel() * 1.12), // …until it unpins
-            scrub: true,
-            invalidateOnRefresh: true,
-          },
-        })
-        .fromTo(frameImgs,
-          { rotationY: (i) => (i ? 8 : -8), x: 0 },
-          { rotationY: (i) => (i ? -50 : 50), x: (i) => (i ? 1 : -1) * window.innerWidth * 0.03, duration: 1 }, 0)
-        .to(frameImgs, { opacity: 0, duration: 0.15 }, 0.85);
+      if (finePointer) {
+        section.addEventListener("pointermove", (e) => {
+          const r = section.getBoundingClientRect();
+          farm.point(((e.clientX - r.left) / r.width) * 2 - 1, ((e.clientY - r.top) / r.height) * 2 - 1);
+        });
+        section.addEventListener("pointerleave", () => farm.point(0, 0));
+      }
     };
 
     // Quick word reveal as the section arrives
@@ -609,7 +781,7 @@
       .to(track, { y: () => -travel(), duration: 1, ease: "none" })
       .to({}, { duration: 0.12 }); // brief hold with last card centred before unpinning
 
-    initFrames();
+    initFarm();
   }
 
   /* ------------------------------------------------------------------------
@@ -1170,6 +1342,7 @@
      Boot
      ------------------------------------------------------------------------ */
   initAnchors();
+  initDropdown();
   const video = $(".hero__video");
 
   if (REDUCED) {

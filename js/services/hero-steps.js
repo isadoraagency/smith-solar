@@ -114,11 +114,19 @@
     const lastStart = T.first + 0.75 + (n - 2) * T.each;
     const total = lastStart + 0.75 + 0.35;
 
+    // the window blends with the drawing only while the drawing is there
+    let blended = true;
+    const blend = () => {
+      const on = tl.time() < T.cover;
+      if (on !== blended) win.style.mixBlendMode = (blended = on) ? "" : "normal";
+    };
+
     const tl = gsap.timeline({
       defaults: { ease: "none" },
       onUpdate: () => {
         draw();
         refreshNav();
+        blend();
       },
       scrollTrigger: {
         trigger: root,

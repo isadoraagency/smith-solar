@@ -85,6 +85,31 @@
     return { close };
   }
 
+  /* ---------- Discover dropdown ----------
+     CSS opens it on hover/keyboard focus; this keeps aria-expanded in step
+     and lets a first tap open it on touch screens. */
+  function dropdowns() {
+    const hover = window.matchMedia("(hover: hover)");
+    $$("[data-drop]").forEach((drop) => {
+      const btn = $(".nav__drop-btn", drop);
+      const set = (open) => {
+        drop.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+      };
+      // mouse only: a touch tap also fires enter/leave, which would close it straight away
+      drop.addEventListener("pointerenter", (e) => e.pointerType === "mouse" && btn.setAttribute("aria-expanded", "true"));
+      drop.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && set(false));
+      btn.addEventListener("click", (e) => {
+        if (hover.matches || drop.classList.contains("is-open")) return; // follow the link
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        set(true);
+      });
+      document.addEventListener("click", (e) => !drop.contains(e.target) && set(false));
+      document.addEventListener("keydown", (e) => e.key === "Escape" && set(false));
+    });
+  }
+
   /* ---------- Nav themes ----------
      Sections declare data-nav-theme:
        "dark"  glass pills, white text   (over imagery)
@@ -181,7 +206,7 @@
 
   Smith.core = {
     $, $$, clamp01, REDUCED, FINE_POINTER, MQ, isDesktop,
-    setup, scrollTo, anchors, menu,
+    setup, scrollTo, anchors, menu, dropdowns,
     navZones, navResolver, refreshNav, applyNavTheme,
     revealLines, splitWords, media,
     get lenis() { return lenis; },

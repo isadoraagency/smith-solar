@@ -76,7 +76,7 @@
   display: block;
   width: 100%;
   height: auto;
-  opacity: 0.2; /* the design's light line weight */
+  opacity: 0.55; /* steel-blue line art with pale panel fills, in the photo's palette */
 }
 .sx__illus--a {
   left: 33.5%;
@@ -95,6 +95,10 @@
   inset: 0;
   z-index: 3;
   color: var(--white);
+  /* the drawing behind stays visible through the photo's sky and disappears
+     behind its (darker) panels, so photo and illustration read as one layer.
+     JS switches it off once the image fills the screen. */
+  mix-blend-mode: darken;
   clip-path: polygon(66% 24.8%, 92.5% 24.8%, 73.2% 79.2%, 46.7% 79.2%);
 }
 .sx__slide {

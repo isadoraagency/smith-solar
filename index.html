@@ -144,7 +144,65 @@
       <nav class="nav__links" aria-label="Primary">
         <a href="#">Products</a>
         <a href="services.html">Services</a>
-        <a href="#stats">Discover</a>
+        <div class="nav__drop" data-drop>
+          <a
+            href="#stats"
+            class="nav__drop-btn"
+            aria-haspopup="true"
+            aria-expanded="false"
+            >Discover<svg
+              class="nav__chev"
+              viewBox="0 0 12 12"
+              aria-hidden="true"
+            >
+              <path
+                d="M2.5 4.5 6 8l3.5-3.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+          ></a>
+          <div class="nav__drop-panel">
+            <a href="#" class="nav__drop-item"
+              ><span>Why Smith Solar</span
+              ><svg viewBox="0 0 14 14" aria-hidden="true">
+                <path
+                  d="M2 7h9.5M7.5 3l4 4-4 4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+            ></a>
+            <a href="#" class="nav__drop-item"
+              ><span>Learn Center</span
+              ><svg viewBox="0 0 14 14" aria-hidden="true">
+                <path
+                  d="M2 7h9.5M7.5 3l4 4-4 4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+            ></a>
+            <a href="#" class="nav__drop-item"
+              ><span>FAQ</span
+              ><svg viewBox="0 0 14 14" aria-hidden="true">
+                <path
+                  d="M2 7h9.5M7.5 3l4 4-4 4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+            ></a>
+          </div>
+        </div>
       </nav>
 
       <a href="#contact" class="btn btn--yellow nav__cta"
@@ -257,21 +315,9 @@
       <!-- ============ 3: STATEMENT + SERVICE CARDS (pinned) ============ -->
       <section class="statement" id="statement" data-statement>
         <div class="statement__stage">
-          <!-- side frames (desktop only): fade in, then swing out in 3D as the last card arrives -->
-          <div
-            class="statement__frame statement__frame--left"
-            data-statement-frame
-            aria-hidden="true"
-          >
-            <img src="assets/img/solar-frame-left.webp" alt="" />
-          </div>
-          <div
-            class="statement__frame statement__frame--right"
-            data-statement-frame
-            aria-hidden="true"
-          >
-            <img src="assets/img/solar-frame-right.webp" alt="" />
-          </div>
+          <!-- solar farm line drawing (canvas, drawn by main.js): rows drift in
+               parallax with the scroll and the panels tilt towards the cursor -->
+          <canvas class="statement__farm" data-farm aria-hidden="true"></canvas>
           <p class="statement__text display-md" data-statement-text>
             Smith Solar works alongside EPCs, developers, and asset owners early
             in the process, helping evaluate equipment options, project costs,
@@ -538,18 +584,17 @@
           <div class="compare">
             <article class="compare__card compare__card--light" data-compare>
               <header class="compare__head">
-                <span class="pill pill--blue pill--sm"
-                  >Traditional distribution</span
-                >
-                <span class="pill pill--grey pill--sm">Others</span>
+                <span class="pill pill--blue pill--sm">COMPETITORS</span>
+                <!-- <span class="pill pill--grey pill--sm">Others</span> -->
               </header>
               <h3 class="compare__title">
-                Equipment selected<br />from stocked lines.
+                Buying direct from manufacturers means a fragmented supply
+                chain, terms that vary, and biased support.
               </h3>
               <p class="compare__copy">
-                Traditional brick-and-mortar distributors typically offer
-                equipment from warehouse inventory and a limited selection of
-                manufacturer lines.
+                Traditional distributors carry few brands, charge more to cover
+                warehouse overhead, and focus on residential. Other brokerages
+                don't offer credit.
               </p>
             </article>
 
@@ -561,7 +606,7 @@
               <div class="compare__body">
                 <header class="compare__head">
                   <span class="pill pill--white pill--sm">How we work</span>
-                  <span
+                  <!-- <span
                     class="logo logo--sm logo--white"
                     role="img"
                     aria-label="Smith"
@@ -571,15 +616,16 @@
                       aria-hidden="true"
                     >
                       <use href="#smith-logo" /></svg
-                  ></span>
+                  ></span> -->
                 </header>
                 <h3 class="compare__title">
-                  Equipment selected<br />for your project.
+                  Smith offers credit and a higher standard of service and
+                  professionalism.
                 </h3>
                 <p class="compare__copy">
-                  Access equipment from a network of 20–30+ global supply
-                  partners, with sourcing options evaluated against your
-                  project's specifications, budget, and delivery schedule.
+                  We give you many manufacturers through one streamlined source,
+                  with consistent terms, unbiased technical support and
+                  competitive pricing.
                 </p>
               </div>
               <div class="compare__media" aria-hidden="true">

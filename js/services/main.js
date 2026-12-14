@@ -14,6 +14,7 @@
 
   const menu = C.menu(nav);
   C.anchors(() => menu.close());
+  C.dropdowns();
 
   if (C.REDUCED) {
     document.documentElement.classList.add("is-static");
