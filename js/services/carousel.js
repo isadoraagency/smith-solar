@@ -23,15 +23,13 @@
       const label = card.dataset.button;
       if (!label) return;
       const a = document.createElement("a");
-      a.className = "btn btn--white svc-card__btn";
+      a.className = "svc-card__link";
       a.href = card.dataset.buttonHref || "#";
-      const span = document.createElement("span");
-      span.className = "btn__label";
-      span.setAttribute("data-label", label);
-      span.textContent = label;
-      a.appendChild(span);
+      a.innerHTML =
+        '<span class="svc-card__link-txt"></span>' +
+        '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>';
+      a.firstChild.textContent = label;
       $(".svc-card__body", card).appendChild(a);
-      card.classList.add("has-btn");
     });
   }
 
@@ -44,12 +42,15 @@
 
     addButtons(cards);
     revealLines($(".cx__title", root), { start: "top 80%" });
-    // background illustration drifts slowly downward through the pinned run
-    gsap.fromTo($(".cx__wire", root), { yPercent: -8 }, {
-      yPercent: 12,
-      ease: "none",
-      scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true },
-    });
+    // background illustration (optional) drifts slowly downward through the pinned run
+    const wire = $(".cx__wire", root);
+    if (wire) {
+      gsap.fromTo(wire, { yPercent: -8 }, {
+        yPercent: 12,
+        ease: "none",
+        scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true },
+      });
+    }
 
     /* ----- geometry ----- */
     let lefts = [], cw = 0, slot = 1, W = 0;
