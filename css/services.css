@@ -352,10 +352,6 @@
   transition: transform 0.5s var(--ease-out);
 }
 
-.svc-card__link:hover .svc-card__link-txt {
-  text-underline-offset: 6px;
-}
-
 .svc-card__link:hover svg {
   transform: translateX(4px);
 }

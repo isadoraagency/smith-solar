@@ -3,6 +3,9 @@
      Smith.sections.stats(root, { refreshPriority })
      Smith.sections.prefooter(root)
      Smith.sections.footer(root)
+     Smith.sections.compare(root, { refreshPriority })
+     Smith.sections.cta(root)            (product pages' tile CTA)
+     Smith.sections.categoryGrid(root)   (product category cards)
    Each takes its own root element, so a page can hold more than one.
    ========================================================================== */
 (function (Smith) {
@@ -145,5 +148,105 @@
     });
   }
 
-  Smith.sections = { stats, prefooter, footer };
+  /* ------------------------------------------------------------------------
+     Compare (homepage "sourcing" section): heading reveal, cards rise, then
+     on desktop the section pins while the white card slides away and the
+     blue card opens to full width, revealing its photo.
+     ------------------------------------------------------------------------ */
+  function compare(root, opts = {}) {
+    if (!root) return;
+    const row = $(".compare", root);
+    const st = (start) => ({ trigger: row, start, toggleActions: "play none none reverse" });
+    revealLines($(".sourcing__title", root));
+
+    const wire = $("[data-wire]", root);
+    if (wire) {
+      gsap.fromTo(wire, { yPercent: -14, xPercent: 4, rotation: -2 }, {
+        yPercent: 16, xPercent: -3, rotation: 1, ease: "none",
+        scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true },
+      });
+    }
+
+    gsap.from(row, { autoAlpha: 0, duration: 1, ease: "power2.out", scrollTrigger: st("top 85%") });
+    gsap.from($$("[data-compare]", root), {
+      y: 90, rotationX: 8, transformPerspective: 1600, transformOrigin: "50% 100%",
+      duration: 1.4, stagger: 0.14, scrollTrigger: st("top 85%"),
+    });
+    gsap.from($$(".dots-col i", root), { scale: 0, duration: 0.8, stagger: 0.1, ease: "back.out(3)", scrollTrigger: st("top 80%") });
+
+    gsap.matchMedia().add(MQ.desktop, () => {
+      const white = $(".compare__card--light", root);
+      const blue = $(".compare__card--blue", root);
+      const body = $(".compare__body", blue);
+      const media = $(".compare__media", blue);
+      const img = $("[data-compare-img]", root);
+      const midDots = $(".compare > .dots-col--mid", root);
+      const endDots = $(".compare > .dots-col--end", root);
+      const R = 22;
+      const startX = () => blue.offsetWidth / 2 + 19; // left edge of the blue card's starting slot
+
+      gsap
+        .timeline({
+          defaults: { ease: "power2.inOut" },
+          scrollTrigger: {
+            trigger: root,
+            start: () => (root.offsetHeight <= window.innerHeight ? "bottom bottom" : "top top"),
+            end: () => "+=" + window.innerHeight * 0.85,
+            pin: true,
+            scrub: 0.8,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            refreshPriority: opts.refreshPriority ?? 15,
+          },
+        })
+        .fromTo(blue, { clipPath: () => `inset(0px 0px 0px ${startX()}px round ${R}px)` }, { clipPath: `inset(0px 0px 0px 0px round ${R}px)`, duration: 1 }, 0)
+        .fromTo(body, { x: startX }, { x: 0, duration: 1 }, 0)
+        .fromTo(midDots, { x: 0 }, { x: () => -startX(), duration: 1 }, 0)
+        .fromTo(white,
+          { x: 0, scale: 1, opacity: 1, transformOrigin: "0% 50%" },
+          { x: () => -white.offsetWidth * 0.45, scale: 0.84, opacity: 0, duration: 0.9 }, 0)
+        .fromTo(media, { clipPath: "inset(0% 0% 0% 100%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.85 }, 0.15)
+        .fromTo(img, { xPercent: 22, scale: 1.2 }, { xPercent: 0, scale: 1.03, duration: 1, ease: "power1.out" }, 0)
+        .fromTo(endDots, { autoAlpha: 0, x: -14 }, { autoAlpha: 1, x: 0, duration: 0.2, ease: "power2.out" }, 0.8)
+        .to({}, { duration: 0.15 }); // short hold on the final layout before unpinning
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Tile CTA (product pages): the card rises, the tile-shaped photo wipes up
+     and drifts inside its mask. Root holds [data-pcta-card], [data-pcta-media]
+     and [data-pcta-img].
+     ------------------------------------------------------------------------ */
+  function cta(root) {
+    if (!root) return;
+    const card = $("[data-pcta-card]", root);
+    const st = { trigger: root, start: "top 80%", toggleActions: "play none none reverse" };
+    gsap.from(card, { y: 60, autoAlpha: 0, duration: 1.3, scrollTrigger: st });
+    gsap.from(card.children, { y: 24, autoAlpha: 0, stagger: 0.08, duration: 1.1, delay: 0.15, scrollTrigger: st });
+    gsap.from($("[data-pcta-media]", root), { clipPath: "inset(100% 0% 0% 0%)", duration: 1.4, ease: "expo.inOut", delay: 0.1, scrollTrigger: st });
+    gsap.fromTo($("[data-pcta-img]", root), { yPercent: -7, scale: 1.14 }, {
+      yPercent: 7,
+      scale: 1.14,
+      ease: "none",
+      scrollTrigger: { trigger: root, start: "top bottom", end: "bottom top", scrub: true },
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     Category grid (product pages): title reveal, cards rise in as they arrive
+     ------------------------------------------------------------------------ */
+  function categoryGrid(root) {
+    if (!root) return;
+    revealLines($(".pcats__title", root), { start: "top 88%" });
+    const cards = $$("[data-pcat]", root);
+    gsap.set(cards, { y: 70, autoAlpha: 0 });
+    ScrollTrigger.batch(cards, {
+      start: "top 92%",
+      once: true,
+      onEnter: (batch) =>
+        gsap.to(batch, { y: 0, autoAlpha: 1, stagger: 0.09, duration: 1.2, ease: "expo.out", overwrite: true }),
+    });
+  }
+
+  Smith.sections = { stats, prefooter, footer, compare, cta, categoryGrid };
 })((window.Smith = window.Smith || {}));
