@@ -1671,22 +1671,37 @@
   letter-spacing: -0.015em;
 }
 
-/* 1 — hero */
+/* 1 — hero: blue band; the black facts bar sits across its lower edge */
 .pdh {
+  --pdh-under: 111px;
+  /* white strip behind the bottom of the facts bar */
   position: relative;
   overflow: hidden;
-  background: var(--paper-2);
+  background: var(--blue);
+  color: var(--white);
+}
+
+/* covers the drawing too, so its legs stop at the strip */
+.pdh::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  /* 1px past the edge: no blue seam at fractional heights */
+  height: calc(var(--pdh-under) + 1px);
+  background: var(--white);
 }
 
 .pdh__art {
   position: absolute;
-  left: 40.3%;
-  top: clamp(140px, 12.2vw, 176px);
-  width: 60%;
+  left: 41.1%;
+  top: clamp(120px, 10.6vw, 152px);
+  width: 62%;
   max-width: none;
   mix-blend-mode: multiply;
-  /* the drawing's white sits into the page colour */
-  filter: opacity(0.6);
+  /* the drawing's white sits into the blue; lines read as darker blue */
+  filter: opacity(0.3);
   /* light line weight (the opacity property is left for the intro) */
   pointer-events: none;
   will-change: transform;
@@ -1694,14 +1709,14 @@
 
 .pdh__inner {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 422px);
-  align-items: start;
-  gap: 40px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 48px;
   width: min(1200px, 100% - 2 * var(--gutter));
-  min-height: clamp(480px, 37vw, 534px);
   margin-inline: auto;
-  padding: clamp(128px, 10.6vw, 152px) 0 48px;
+  padding: clamp(128px, 10.6vw, 160px) 0 48px;
 }
 
 .pcrumbs {
@@ -1709,109 +1724,104 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  padding-top: 9px;
   font-size: 12px;
-  letter-spacing: 0.1em;
-  color: rgba(14, 15, 16, 0.6);
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  color: var(--white);
 }
 
 .pcrumbs a {
-  transition: color 0.3s var(--ease-out);
+  transition: opacity 0.3s var(--ease-out);
 }
 
 .pcrumbs a:hover {
-  color: var(--ink);
-}
-
-.pcrumbs [aria-current] {
-  color: var(--ink);
+  opacity: 0.7;
 }
 
 .pdh__brand {
-  margin: clamp(28px, 3vw, 44px) 0 16px;
-}
-
-.pdh__title {
-  margin-bottom: 16px;
-  font-size: clamp(30px, 2.8vw, 40px);
-  font-weight: 500;
-  line-height: 1.12;
-  letter-spacing: -0.01em;
-}
-
-.pdh__desc {
-  max-width: 560px;
-  font-size: clamp(15px, 1.2vw, 17px);
-  line-height: 1.5;
-  color: rgba(14, 15, 16, 0.66);
-}
-
-.pdh__jump {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: clamp(24px, 2.5vw, 36px);
+  margin: 48px 0 16px;
+  height: 40px;
+  background: var(--yellow);
+  color: #000;
   font-size: 14px;
   letter-spacing: 0.04em;
 }
 
-.pdh__jump-icon {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 3px;
-  background: #0b2440;
-  color: var(--white);
+.pdh__title {
+  margin-bottom: 16px;
+  font-size: clamp(36px, 3.9vw, 56px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
-.pdh__jump-icon svg {
-  width: 12px;
-  height: 12px;
-  transition: transform 0.5s var(--ease-out);
+.pdh__desc {
+  max-width: 630px;
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.5;
 }
 
-.pdh__jump:hover .pdh__jump-icon svg {
-  transform: translate(2px, 2px);
-}
-
+/* key facts in one row */
 .pspec {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 26px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px clamp(24px, 3vw, 48px);
+  width: 100%;
   margin: 0;
   padding: 24px;
-  border-radius: 14px;
-  background: var(--blue);
+  border-radius: 16px;
+  background: #000;
   color: var(--white);
-  box-shadow: 0 34px 60px -40px rgba(20, 60, 140, 0.6);
   will-change: transform;
 }
 
-.pspec__wide {
-  grid-column: 1 / -1;
+.pspec>div {
+  flex: 1 1 auto;
 }
 
 .pspec dt {
   margin-bottom: 8px;
   font-family: var(--f-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.1em;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.85;
 }
 
 .pspec dd {
   margin: 0;
-  font-size: clamp(18px, 1.55vw, 22px);
+  font-size: clamp(20px, 1.7vw, 24px);
+  font-weight: 500;
   line-height: 1.25;
+  white-space: nowrap;
 }
 
+/* solid status pill on black */
 .pspec .stock {
-  height: 26px;
-  font-size: 13px;
-  background: var(--white);
-  border-color: var(--white);
+  gap: 8px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  font-size: 14px;
+  color: var(--white);
+}
+
+.pspec .stock i {
+  width: 7px;
+  height: 7px;
+}
+
+.pspec .stock--in {
+  background: #137a4d;
+}
+
+.pspec .stock--out {
+  background: #d53b2d;
+}
+
+.pspec .stock--eta {
+  background: #8a6100;
 }
 
 /* 2 — inventory, CTA, specifications */
@@ -2184,13 +2194,20 @@
   }
 
   .pdh__inner {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
+    gap: 32px;
     padding-top: 120px;
+  }
+
+  .pdh__brand {
+    margin-top: 32px;
   }
 
   .pdh__art {
     display: none;
+  }
+
+  .pspec>div {
+    flex: 1 1 40%;
   }
 
   .pdd,
