@@ -38,7 +38,7 @@
     $("[data-pd-title]").textContent = row.part;
     $("[data-pd-desc]").textContent = d.description;
 
-    // spec card (fields we don't know are left out)
+    // key facts bar (fields we don't know are left out)
     const fields = [
       ["Component type", esc(d.type), true],
       [d.ratingLabel, esc(d.rating)],
@@ -105,22 +105,6 @@
       ease: "none",
       scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
     });
-
-    // the spec card leans a little towards the cursor
-    if (C.FINE_POINTER) {
-      gsap.set(spec, { transformPerspective: 1000 });
-      const rx = gsap.quickTo(spec, "rotationX", { duration: 1.2, ease: "power3.out" });
-      const ry = gsap.quickTo(spec, "rotationY", { duration: 1.2, ease: "power3.out" });
-      root.addEventListener("pointermove", (e) => {
-        const r = spec.getBoundingClientRect();
-        rx(((e.clientY - (r.top + r.height / 2)) / window.innerHeight) * -8);
-        ry(((e.clientX - (r.left + r.width / 2)) / window.innerWidth) * 10);
-      });
-      root.addEventListener("pointerleave", () => {
-        rx(0);
-        ry(0);
-      });
-    }
 
     return () => {
       const words = splitWords($("[data-pd-title]", root)).words;

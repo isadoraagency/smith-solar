@@ -64,7 +64,7 @@
   const countEl = $("[data-count]");
   const loadBtn = $("[data-load-more]");
 
-  const state = { q: query, filters: {}, sort: "relevance", shown: PAGE };
+  const state = { q: query, filters: {}, ranges: {}, sort: "relevance", shown: PAGE };
   const barFilters = cat.filters.bar || [];
   const sideFilters = cat.filters.side || [];
   const allFilters = [...barFilters, ...sideFilters];
@@ -94,6 +94,14 @@
     if (f.key === "rating") return list.sort((a, b) => b - a);
     return list.sort((a, b) => (typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b))));
   }
+
+  // range filters read the first number in a value ("1722 × 1134 × 30 mm" → 1722)
+  const numOf = (v) => parseFloat(String(v).replace(/,/g, ""));
+  const bounds = {}; // key → [min, max] found in this category's rows
+  const rangeActive = (key) => {
+    const r = state.ranges[key];
+    return !!r && (r[0] > bounds[key][0] || r[1] < bounds[key][1]);
+  };
 
   /* ---------- fill the page for this category ---------- */
   function fillHero() {
@@ -141,7 +149,9 @@
     if (!opts.length) return "";
     const id = `inv-g-${f.key}`;
     const open = !!f.open;
-    const body = f.search
+    const body = f.range
+      ? rangeHTML(f, opts)
+      : f.search
       ? `<div class="inv-find" data-find="${f.key}">
           <label class="inv-search">
             ${ICON_SEARCH}
@@ -166,6 +176,47 @@
       </h3>
       <div class="inv-group__body" id="${id}"${open ? "" : " hidden"}>${body}</div>
     </div>`;
+  }
+
+  // min/max slider: two range thumbs on one track, plus number fields
+  function rangeHTML(f, opts) {
+    const nums = opts.map(numOf).filter(Number.isFinite);
+    const lo = Math.min(...nums), hi = Math.max(...nums);
+    bounds[f.key] = [lo, hi];
+    const { label = "value", unit = "" } = f.range;
+    // one length in the category: nothing to slide between, so say so instead
+    if (lo === hi) {
+      return `<div class="inv-range" data-range="${f.key}">
+        <p class="inv-range__note">Every listed product is ${lo}${unit ? ` ${esc(unit)}` : ""} in ${esc(label)}.</p>
+      </div>`;
+    }
+    const off = "";
+    const field = (end, v) => `<label class="inv-range__field">
+        <span class="inv-range__name">${end === "lo" ? "Min." : "Max."} ${esc(label)}</span>
+        <input type="number" inputmode="numeric" min="${lo}" max="${hi}" value="${v}" data-range-num="${end}"${off} />
+        ${unit ? `<span class="inv-range__unit">${esc(unit)}</span>` : ""}
+      </label>`;
+    return `<div class="inv-range" data-range="${f.key}" style="--lo:0%;--hi:100%">
+        <div class="inv-range__track">
+          <input type="range" min="${lo}" max="${hi}" step="1" value="${lo}" aria-label="Minimum ${esc(label)}" data-range-thumb="lo"${off} />
+          <input type="range" min="${lo}" max="${hi}" step="1" value="${hi}" aria-label="Maximum ${esc(label)}" data-range-thumb="hi"${off} />
+        </div>
+        <div class="inv-range__fields">${field("lo", lo)}${field("hi", hi)}</div>
+      </div>`;
+  }
+
+  // the slider shows the state's range (or the full span when there is none)
+  function syncRange(box) {
+    const key = box.dataset.range;
+    const [min, max] = bounds[key];
+    const [lo, hi] = state.ranges[key] || [min, max];
+    if (min === max) return; // single value: no slider to sync
+    const pct = (v) => (max === min ? 0 : ((v - min) / (max - min)) * 100);
+    box.style.setProperty("--lo", `${pct(lo)}%`);
+    box.style.setProperty("--hi", `${max === min ? 100 : pct(hi)}%`);
+    $('[data-range-thumb="lo"]', box).value = lo;
+    $('[data-range-thumb="hi"]', box).value = hi;
+    $$("[data-range-num]", box).forEach((n) => n !== document.activeElement && (n.value = n.dataset.rangeNum === "lo" ? lo : hi));
   }
 
   // type-ahead matches: values containing the text, not already picked
@@ -197,6 +248,11 @@
       if (!set.size) continue;
       const vals = [].concat(row[key]).map(String);
       if (!vals.some((v) => set.has(v))) return false;
+    }
+    for (const [key, [lo, hi]] of Object.entries(state.ranges)) {
+      if (!rangeActive(key)) continue;
+      const v = numOf(row[key]);
+      if (!(v >= lo && v <= hi)) return false;
     }
     return !state.q || hits(row, state.q);
   }
@@ -258,6 +314,12 @@
     if (state.q) chips.push(["q", state.q, `Search: ${state.q}`]);
     Object.entries(state.filters).forEach(([key, set]) =>
       set.forEach((v) => chips.push([key, v, `${labelOf(key)}: ${chipValue(key, v)}`])));
+    Object.entries(state.ranges).forEach(([key, [lo, hi]]) => {
+      if (!rangeActive(key)) return;
+      const { label = labelOf(key), unit = "" } = filterOf(key).range;
+      const name = label.charAt(0).toUpperCase() + label.slice(1);
+      chips.push([key, "range", `${name}: ${lo}–${hi}${unit ? ` ${unit}` : ""}`]);
+    });
     const html = chips
       .map(([k, v, t]) => `<li><button type="button" class="inv-chip" data-chip="${esc(k)}" data-value="${esc(v)}" aria-label="Remove ${esc(t)}"><span>${esc(t)}</span>${ICON_X}</button></li>`)
       .join("");
@@ -272,6 +334,7 @@
       box.checked = !!set && set.has(box.value);
     });
     qInputs.forEach((i) => i !== document.activeElement && (i.value = state.q));
+    $$("[data-range]", groupsBox).forEach(syncRange);
   }
 
   // filters changed while reading further down: bring the results up under the bar
@@ -333,6 +396,30 @@
     const set = (state.filters[key] = state.filters[key] || new Set());
     box.checked ? set.add(box.value) : set.delete(box.value);
     update();
+  });
+
+  // range sliders: thumbs can't cross; the number fields follow (and set) them
+  function setRange(box, end, value) {
+    const key = box.dataset.range;
+    const [min, max] = bounds[key];
+    const cur = state.ranges[key] || [min, max];
+    let v = Math.round(Number(value));
+    if (!Number.isFinite(v)) v = end === "lo" ? cur[0] : cur[1];
+    v = Math.min(max, Math.max(min, v));
+    const next = end === "lo" ? [Math.min(v, cur[1]), cur[1]] : [cur[0], Math.max(v, cur[0])];
+    state.ranges[key] = next; // the full span counts as no filter (rangeActive)
+    update();
+  }
+  groupsBox.addEventListener("input", (e) => {
+    const thumb = e.target.closest("[data-range-thumb]");
+    if (thumb) setRange(thumb.closest("[data-range]"), thumb.dataset.rangeThumb, thumb.value);
+  });
+  groupsBox.addEventListener("change", (e) => {
+    const num = e.target.closest("[data-range-num]");
+    if (num) {
+      setRange(num.closest("[data-range]"), num.dataset.rangeNum, num.value);
+      syncRange(num.closest("[data-range]"));
+    }
   });
 
   // type-ahead groups: matches list under the field; a pick becomes a chip
@@ -460,6 +547,7 @@
 
   const clearAll = () => {
     state.filters = {};
+    state.ranges = {};
     state.q = "";
     qInputs.forEach((i) => (i.value = ""));
     update();
@@ -471,7 +559,8 @@
       if (key === "q") {
         state.q = "";
         qInputs.forEach((i) => (i.value = ""));
-      } else state.filters[key] && state.filters[key].delete(value);
+      } else if (value === "range") state.ranges[key] = [...bounds[key]];
+      else state.filters[key] && state.filters[key].delete(value);
       update();
       return;
     }
@@ -520,7 +609,7 @@
     check();
   }
 
-  /* ---------- hero: photo framed around its subject ---------- */
+  /* ---------- hero: photo zoomed around its subject; the frame sits beside the heading (CSS) ---------- */
   function hero() {
     const root = $("[data-chero]");
     const media = $(".chero__media", root);
@@ -528,7 +617,7 @@
     const frame = $("[data-chero-frame]", root);
     const [fx, fy] = cat.focus || [0.5, 0.5];
 
-    // cover the hero, zoomed around the subject, and centre the frame on it
+    // cover the hero, zoomed around the subject
     const place = () => {
       const W = root.offsetWidth, H = root.offsetHeight;
       const nw = img.naturalWidth, nh = img.naturalHeight;
@@ -538,8 +627,6 @@
       const x = Math.min(0, Math.max(W - w, W * 0.775 - fx * w));
       const y = Math.min(0, Math.max(H - h, H * (empty ? 0.45 : 0.505) - fy * h));
       Object.assign(img.style, { width: `${w}px`, height: `${h}px`, left: `${x}px`, top: `${y}px`, transformOrigin: `${fx * 100}% ${fy * 100}%` });
-      const size = Math.min(H * 0.5, W * 0.224);
-      Object.assign(frame.style, { width: `${size}px`, height: `${size}px`, left: `${x + fx * w - size / 2}px`, top: `${y + fy * h - size / 2}px` });
     };
     const ready = img.complete && img.naturalWidth ? Promise.resolve() : new Promise((r) => img.addEventListener("load", r, { once: true }));
     ready.then(place);
@@ -563,7 +650,7 @@
         .fromTo(img, { scale: 1.12 }, { scale: 1, duration: 2.6 }, 0)
         .from(words, { yPercent: 110, stagger: 0.05 }, 0.15)
         .fromTo(reveal, { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.1 }, 0.3)
-        // the frame (outline + corner dots) grows gently out from the subject
+        // the frame (outline + corner dots) grows gently into place
         .fromTo(frame, { scale: 0.82, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 2 }, 0.4);
       if (empty) {
         return tl

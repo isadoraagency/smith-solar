@@ -36,7 +36,8 @@
   //       rest fill two columns, left then right. Add as many as the
   //       catalogue needs; each lists the values found in the rows (or a fixed
   //       `options` order), `open` starts it expanded, `unit` labels values,
-  //       `search` swaps the checkboxes for a type-ahead (long lists).
+  //       `search` swaps the checkboxes for a type-ahead (long lists),
+  //       `range` for a min/max slider over the first number in each value.
   const filters = (ratingLabel, specLabel, extra = []) => ({
     bar: [
       { key: "location", label: "Location" },
@@ -65,7 +66,7 @@
       unit: "W",
       columns: columns("Wattage", "Connector type"),
       filters: filters("Wattage", "Connector type", [
-        { key: "dims", label: "Dimensions" },
+        { key: "dims", label: "Dimensions", range: { label: "length", unit: "mm" } },
         { key: "cable", label: "Cable length", unit: "mm" },
       ]),
       // detail-page sentence for rows without their own description
@@ -75,7 +76,7 @@
         ".",
       // compliance values are placeholders until the real catalogue is wired in
       rows: [
-        { part: "AMPS-590N-144SW", manufacturer: "AMPS", rating: 590, spec: "Staubli MC4-EVO2", lead: "in", location: ["CA"], compliance: ["FEOC", "Domestic Content", "Tier 1"] },
+        { part: "AMPS-590N-144SW", manufacturer: "AMPS", rating: 590, spec: "Staubli MC4-EVO2", lead: "in", location: ["CA"], compliance: ["FEOC", "Domestic Content", "Tier 1"], dims: "2278 × 1134 × 35 mm" },
         {
           part: "AMPS-440N-108BB", manufacturer: "AMPS", rating: 440, spec: "Staubli MC4-EVO2", cable: 1200, lead: "in", location: ["CA"],
           compliance: ["FEOC", "Domestic-Lite", "Tier 1"], dims: "1722 × 1134 × 30 mm",
@@ -133,16 +134,16 @@
             related: ["SRP-440-BTD-BG BOB", "TM7G54M-Full Black", "SPDG440-N108M10"],
           },
         },
-        { part: "AMPS-410P-54BB", manufacturer: "AMPS", rating: 410, spec: "Staubli MC4-EVO2", lead: "out", location: ["CA"], compliance: ["FEOC", "Tier 1"] },
-        { part: "STS-335M3B-60", manufacturer: "AMPS", rating: 335, spec: "Staubli MC4-EVO2", lead: "in", location: ["CA"], compliance: ["FEOC", "Domestic Content"] },
-        { part: "CHSM66M(DG)/F-BH", manufacturer: "Astronergy", rating: 620, spec: "Staubli MC4", lead: "out", location: ["LA"], compliance: ["Tier 1"] },
-        { part: "CHSM66RN(DG)/F-BH", manufacturer: "Astronergy", rating: 620, spec: "Staubli MC4-EVO2", lead: "eta", leadLabel: "ETA Oct–Dec", location: ["LA", "TX", "NJ"], compliance: ["Domestic-Lite", "Tier 1"] },
-        { part: "GSD7S72T-590WT", manufacturer: "Gstar", rating: 590, spec: "Staubli MC4-EVO2", lead: "in", location: [], compliance: ["Tier 1"] },
-        { part: "GSP7G72M(H)550WT", manufacturer: "Gstar", rating: 590, spec: "Staubli MC4-EVO2", lead: "in", location: [], compliance: ["Tier 1"] },
+        { part: "AMPS-410P-54BB", manufacturer: "AMPS", rating: 410, spec: "Staubli MC4-EVO2", lead: "out", location: ["CA"], compliance: ["FEOC", "Tier 1"], dims: "1708 × 1134 × 30 mm" },
+        { part: "STS-335M3B-60", manufacturer: "AMPS", rating: 335, spec: "Staubli MC4-EVO2", lead: "in", location: ["CA"], compliance: ["FEOC", "Domestic Content"], dims: "1755 × 1038 × 35 mm" },
+        { part: "CHSM66M(DG)/F-BH", manufacturer: "Astronergy", rating: 620, spec: "Staubli MC4", lead: "out", location: ["LA"], compliance: ["Tier 1"], dims: "2382 × 1134 × 30 mm" },
+        { part: "CHSM66RN(DG)/F-BH", manufacturer: "Astronergy", rating: 620, spec: "Staubli MC4-EVO2", lead: "eta", leadLabel: "ETA Oct–Dec", location: ["LA", "TX", "NJ"], compliance: ["Domestic-Lite", "Tier 1"], dims: "2384 × 1134 × 30 mm" },
+        { part: "GSD7S72T-590WT", manufacturer: "Gstar", rating: 590, spec: "Staubli MC4-EVO2", lead: "in", location: [], compliance: ["Tier 1"], dims: "2278 × 1134 × 30 mm" },
+        { part: "GSP7G72M(H)550WT", manufacturer: "Gstar", rating: 590, spec: "Staubli MC4-EVO2", lead: "in", location: [], compliance: ["Tier 1"], dims: "2279 × 1134 × 35 mm" },
         // related products on the AMPS-440N-108BB detail page
-        { part: "SRP-440-BTD-BG BOB", manufacturer: "Seraphim", rating: 440, spec: "", cable: 1200, lead: "in", location: [], compliance: ["Tier 1"] },
-        { part: "TM7G54M-Full Black", manufacturer: "Talesun", rating: 440, spec: "", cable: 1200, lead: "in", location: [], compliance: ["Tier 1"] },
-        { part: "SPDG440-N108M10", manufacturer: "Sunpro", rating: 440, spec: "", cable: 1300, lead: "in", location: [] },
+        { part: "SRP-440-BTD-BG BOB", manufacturer: "Seraphim", rating: 440, spec: "", cable: 1200, lead: "in", location: [], compliance: ["Tier 1"], dims: "1762 × 1134 × 30 mm" },
+        { part: "TM7G54M-Full Black", manufacturer: "Talesun", rating: 440, spec: "", cable: 1200, lead: "in", location: [], compliance: ["Tier 1"], dims: "1722 × 1134 × 30 mm" },
+        { part: "SPDG440-N108M10", manufacturer: "Sunpro", rating: 440, spec: "", cable: 1300, lead: "in", location: [], dims: "1730 × 1134 × 30 mm" },
       ],
     },
     {

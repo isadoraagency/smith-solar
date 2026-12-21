@@ -1122,6 +1122,14 @@ ul {
   padding-left: clamp(0px, 1.6vw, 22px);
 }
 
+.sourcing__cta {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(40px, 3.4vw, 48px);
+}
+
 .compare {
   --pad: clamp(0px, 1.6vw, 22px);
   position: relative;
