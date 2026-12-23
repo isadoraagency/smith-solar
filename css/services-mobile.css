@@ -1,0 +1,920 @@
+/* ==========================================================================
+   Smith Solar — services page, mobile (≤ 900px, same breakpoint as the JS)
+   Loaded by services.html only, after the other stylesheets. Follows the Figma
+   mobile design and css/home-mobile.css, so both pages share the same nav,
+   buttons, cards and footer. Styling only: the pinned stages, the photo window,
+   the carousel and the photo wipe are still driven by js/services and js/shared.
+   ========================================================================== */
+@media (max-width: 900px) {
+  :root {
+    /* spacing + radii */
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --space-48: 48px;
+    --space-96: 96px;
+    --radius-4: 4px;
+    --radius-8: 8px;
+    --radius-16: 16px;
+
+    /* colour */
+    --yellow: #ffd001;
+    --yellow-deep: #e6bb00;
+    --blue: #2c8bff;
+    --cobalt: #00253e;
+    --surface-page: #f0f1eb;
+    --surface-dark: #181818;
+    --text-muted: #5f5b55;
+    --ink-warm: #15120f;
+    --gridline: #5f5f5f;
+
+    --gutter: var(--space-24);
+    --f-label: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --nav-h: 64px;
+
+    /* dotted divider: 1px dash, 5px gap */
+    --dots-rule: repeating-linear-gradient(90deg, var(--gridline) 0 1px, transparent 1px 6px);
+  }
+
+  /* ---------- type ---------- */
+
+  /* sm/h2 — 32/38 */
+  .sx__title,
+  .menu__link {
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 38px;
+    letter-spacing: -0.01em;
+  }
+
+  /* sm/h3 — 28/34 */
+  .sx__headline,
+  .cx__title,
+  .stats__headline,
+  .cta-card .display-sm {
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -0.005em;
+  }
+
+  /* line breaks set for desktop */
+  .stats__headline br,
+  .footer__top h2 br {
+    display: none;
+  }
+
+  /* ---------- buttons + pills (solar/label-mono — 14/20) ---------- */
+  .btn {
+    height: 52px;
+    padding: 0 var(--space-24);
+    border-radius: var(--radius-8);
+    font-family: var(--f-label);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  .btn--yellow {
+    color: var(--surface-dark);
+  }
+
+  .btn--ghost,
+  .btn--outline-light {
+    border-color: var(--white);
+  }
+
+  .pill {
+    height: 36px;
+    padding: 0 var(--space-24);
+    font-family: var(--f-label);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  .pill--blue {
+    color: #000;
+  }
+
+  /* ---------- nav bar ---------- */
+  .nav {
+    inset: 0 0 auto;
+    height: var(--nav-h);
+    padding: 0 10px 0 var(--space-24);
+    justify-content: space-between;
+  }
+
+  .nav__switch,
+  .nav__cta {
+    display: none;
+  }
+
+  /* the padding only shows as the white pill once past the hero and carousel */
+  .nav__brand {
+    margin-left: -10px;
+    padding: 7px 10px;
+    border-radius: var(--radius-8);
+  }
+
+  .nav.is-plain .nav__brand {
+    color: #000;
+  }
+
+  .nav__brand .logo {
+    --logo-w: 101px;
+    position: relative;
+  }
+
+  /* 48px target around the 34px logo */
+  .nav__brand .logo::after {
+    content: "";
+    position: absolute;
+    inset: -7px -10px;
+  }
+
+  .nav__menu {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-8);
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .nav.is-plain .nav__menu {
+    background: transparent;
+    color: #000;
+  }
+
+  .nav__menu::before,
+  .nav__menu span:not(.sr-only) {
+    left: 14px;
+    right: 14px;
+    height: 1.5px;
+    background: currentColor;
+  }
+
+  .nav__menu::before {
+    content: "";
+    position: absolute;
+    top: 23.25px;
+    transition:
+      opacity 0.25s var(--ease-out),
+      transform 0.5s var(--ease-out);
+  }
+
+  .nav__menu span:nth-child(1) {
+    top: 17.25px;
+  }
+
+  .nav__menu span:nth-child(2) {
+    top: 29.25px;
+  }
+
+  .nav__menu[aria-expanded="true"]::before {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+
+  .nav__menu[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(6px) rotate(45deg) scaleX(1.1);
+  }
+
+  .nav__menu[aria-expanded="true"] span:nth-child(2) {
+    transform: translateY(-6px) rotate(-45deg) scaleX(1.1);
+  }
+
+  /* over the open menu: white logo and X on dark, whatever the page shows */
+  .nav.menu-open .nav__brand,
+  .nav.menu-open .nav__menu {
+    background: transparent;
+    color: var(--white);
+    box-shadow: none;
+  }
+
+  /* ---------- menu ---------- */
+  .mobile-menu {
+    justify-content: flex-start;
+    gap: var(--space-32);
+    padding: 78px var(--space-24) var(--space-24);
+    padding-bottom: max(var(--space-24), env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface-dark);
+    color: var(--white);
+  }
+
+  .menu__switch {
+    display: flex;
+    flex: none;
+    align-self: flex-start;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--white);
+    border-radius: var(--radius-8);
+  }
+
+  .menu__switch a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    height: 38px;
+    padding: 0 var(--space-12);
+    border-radius: var(--radius-4);
+    font-family: var(--f-mono);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .menu__switch a.is-active {
+    background: var(--white);
+    color: var(--cobalt);
+  }
+
+  .menu__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--space-16) var(--space-8) var(--space-16) 0;
+    text-align: left;
+    transition: color 0.4s var(--ease-out);
+  }
+
+  .menu__link:active,
+  .menu__link[aria-expanded="true"] {
+    color: var(--yellow);
+  }
+
+  .menu__chev {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    transform: rotate(180deg);
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .menu__link[aria-expanded="true"] .menu__chev {
+    transform: none;
+  }
+
+  .menu__sub {
+    display: grid;
+    grid-template-rows: 0fr;
+    margin-top: calc(var(--space-8) * -1);
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.55s var(--ease-out),
+      visibility 0s linear 0.55s;
+  }
+
+  .menu__sub.is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+      grid-template-rows 0.55s var(--ease-out),
+      visibility 0s;
+  }
+
+  .menu__sub ul {
+    min-height: 0;
+    overflow: hidden;
+    padding-left: var(--space-16);
+  }
+
+  .menu__sub a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 22px;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.4s var(--ease-out),
+      transform 0.55s var(--ease-out);
+  }
+
+  .menu__sub.is-open a {
+    opacity: 1;
+    transform: none;
+  }
+
+  .menu__sub.is-open li:nth-child(2) a {
+    transition-delay: 0.05s;
+  }
+
+  .menu__sub.is-open li:nth-child(3) a {
+    transition-delay: 0.1s;
+  }
+
+  .mobile-menu .btn {
+    flex: none;
+    width: 100%;
+    margin-top: auto;
+  }
+
+  /* ---------- 1: hero ----------
+     JS places the photo near the bottom of the screen; --ph and --pb repeat its
+     height and its distance from the bottom, so the drawings stay behind it. */
+  .sx__stage {
+    --ph: min(30vh, (100vw - 32px) / 1.36);
+    --ph: min(30svh, (100vw - 32px) / 1.36);
+    --pb: max(48px, 8vh);
+    --pb: max(48px, 8svh);
+  }
+
+  .sx__intro {
+    justify-content: flex-start;
+    padding-top: var(--space-96);
+  }
+
+  .sx__pill {
+    margin-bottom: var(--space-24);
+  }
+
+  .sx__title {
+    max-width: 480px;
+    margin-bottom: var(--space-24);
+    color: #000;
+  }
+
+  .sx__lede {
+    max-width: 480px;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--text-muted);
+  }
+
+  .sx__illus--a {
+    top: auto;
+    bottom: calc(var(--pb) - var(--ph) * 0.45);
+    left: calc(50vw - var(--ph) * 1.12);
+    width: calc(var(--ph) * 1.206);
+  }
+
+  .sx__illus--b {
+    top: auto;
+    bottom: calc(var(--pb) - var(--ph) * 0.424);
+    left: calc(50vw - var(--ph) * 0.204);
+    width: calc(var(--ph) * 1.345);
+  }
+
+  .sx__illus--a img {
+    opacity: 0.1;
+  }
+
+  .sx__illus--b img {
+    opacity: 0.2;
+  }
+
+  /* ---------- 2: steps ---------- */
+  .sx__shade {
+    background:
+      linear-gradient(180deg, #000 -12%, transparent 32%, transparent 73%, #000 121%),
+      rgba(0, 0, 0, 0.4);
+  }
+
+  .sx__copy,
+  .sx__steps {
+    --edge: var(--space-24);
+  }
+
+  .sx__copy {
+    top: var(--space-96);
+  }
+
+  .sx__copy p {
+    font-size: 18px;
+    line-height: 27px;
+  }
+
+  .sx__steps {
+    bottom: 57px;
+    gap: var(--space-16);
+    padding: 0;
+  }
+
+  .sx__line {
+    margin-bottom: 14px;
+  }
+
+  .sx__line::before {
+    top: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .sx__num {
+    margin-bottom: var(--space-12);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  .sx__label {
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  /* ---------- 3: services carousel ---------- */
+  .cx,
+  .cx .svc-card {
+    --cw: clamp(248px, 80vw, 480px);
+  }
+
+  .cx {
+    --gap: 30px;
+  }
+
+  .cx__stage > .container {
+    top: var(--space-96);
+  }
+
+  /* reaches past the margin so its last line stays whole */
+  .cx__title {
+    max-width: 480px;
+    margin-right: -16px;
+    color: #000;
+  }
+
+  /* the line reveal always breaks here, so the layout has to as well */
+  .cx__title br {
+    display: inline;
+  }
+
+  /* title top + its three lines + 32, a little lower on tall screens */
+  .cx__track {
+    align-items: flex-start;
+    padding-top: calc(234px + max(0px, (100vh - 660px) * 0.2));
+    padding-top: calc(234px + max(0px, (100svh - 660px) * 0.2));
+  }
+
+  .cx__wire {
+    width: max(200%, 750px);
+  }
+
+  .cx .svc-card {
+    grid-template-columns: 80px minmax(0, 1fr);
+    grid-template-rows: 80px auto 1fr;
+    gap: var(--space-12);
+    height: auto;
+    min-height: 317px;
+    padding: var(--space-12);
+    border-radius: var(--radius-8);
+    box-shadow: none;
+  }
+
+  /* corner dots: 3px squares, 4px outside the card */
+  .svc-card::before {
+    --d: linear-gradient(var(--cobalt), var(--cobalt));
+    inset: -7px;
+    background:
+      var(--d) 0 0 / 3px 3px no-repeat,
+      var(--d) 100% 0 / 3px 3px no-repeat,
+      var(--d) 0 100% / 3px 3px no-repeat,
+      var(--d) 100% 100% / 3px 3px no-repeat;
+  }
+
+  .svc-card__art {
+    width: 80px;
+    height: 80px;
+  }
+
+  .svc-card__body {
+    display: contents;
+  }
+
+  .cx .svc-card__title {
+    align-self: center;
+    padding: 0;
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: 0;
+    color: var(--ink-warm);
+  }
+
+  .cx .svc-card__copy {
+    grid-column: 1 / -1;
+    max-width: none;
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--text-muted);
+  }
+
+  .svc-card__link {
+    grid-column: 1 / -1;
+    align-self: start;
+    justify-self: start;
+    position: relative;
+    gap: var(--space-8);
+    margin: 0;
+    font-size: 14px;
+    line-height: 17px;
+    color: #000;
+  }
+
+  /* 48px target around the 17px line */
+  .svc-card__link::after {
+    content: "";
+    position: absolute;
+    inset: -16px -8px;
+  }
+
+  .svc-card__link-txt {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .svc-card__link svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* ---------- 4: advantages (taller than the screen: pinned while the photo
+     shrinks, then the list scrolls on). The stage's top padding is the photo's
+     final height: JS reads it, so change it here only. ---------- */
+  .stats__stage {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding-top: clamp(150px, 28vh, 300px);
+    padding-top: clamp(150px, 28svh, 300px);
+  }
+
+  .stats__media {
+    bottom: auto;
+    height: 100vh;
+    height: 100svh;
+  }
+
+  /* keeps the photo's own ratio, so shrinking it still shows the panels */
+  .stats__media img {
+    --w: max(100%, 150.3svh);
+    inset: 0 auto auto 50%;
+    width: var(--w);
+    max-width: none;
+    margin-left: calc(var(--w) / -2);
+    transform-origin: 50% 0;
+  }
+
+  .stats__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+  }
+
+  .stats__headline {
+    z-index: 1;
+    top: calc(50% - 51px);
+    padding-inline: var(--space-24);
+    text-wrap: balance;
+    text-shadow: none;
+  }
+
+  .stats__panel {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: var(--space-48) var(--space-24);
+  }
+
+  .stats__list {
+    width: 100%;
+  }
+
+  .stat--detail {
+    grid-template-columns: minmax(0, 1fr) 64px;
+    column-gap: var(--space-16);
+    align-items: center;
+    padding: 0 0 25px;
+  }
+
+  .stat--detail + .stat--detail {
+    margin-top: var(--space-24);
+  }
+
+  .stat__title {
+    margin-bottom: var(--space-8);
+    font-size: 20px;
+    line-height: 26px;
+    color: #000;
+  }
+
+  .stat__desc {
+    max-width: 480px;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--text-muted);
+  }
+
+  .stat__icon {
+    width: 64px;
+  }
+
+  .stat__rule {
+    height: 1px;
+    background: var(--dots-rule);
+  }
+
+  /* ---------- pre-footer ---------- */
+  .prefoot {
+    padding: var(--space-48) var(--space-24);
+    background: var(--surface-page);
+  }
+
+  .prefoot__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+    perspective: 1200px;
+  }
+
+  .prefoot .dots-col {
+    display: flex;
+    flex-direction: row;
+    height: 6px;
+  }
+
+  .prefoot .dots-col i {
+    width: 6px;
+    height: 6px;
+    margin: 0;
+    border-radius: 1.33px;
+    background: var(--cobalt);
+    visibility: visible;
+  }
+
+  .cta-card {
+    gap: 20px;
+    min-height: 300px;
+    padding: var(--space-24);
+    border-radius: var(--radius-16);
+  }
+
+  .cta-card--blue {
+    color: #000;
+  }
+
+  .cta-card .display-sm {
+    margin-bottom: var(--space-16);
+  }
+
+  .cta-card p {
+    max-width: none;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .cta-card--dark::before {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  /* ---------- footer ---------- */
+  .footer__inner {
+    padding-block: var(--space-48);
+  }
+
+  .footer__top {
+    gap: var(--space-16);
+  }
+
+  .footer__top h2 {
+    max-width: 290px;
+    padding-top: 0;
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: 0;
+  }
+
+  .footer__ctas {
+    flex-direction: column;
+    width: 100%;
+    gap: 14px;
+  }
+
+  .footer__ctas .btn {
+    width: 100%;
+    height: 55px;
+  }
+
+  .footer__rule {
+    height: 1px;
+    margin: var(--space-32) 0;
+    background: var(--dots-rule);
+  }
+
+  .footer__mid {
+    gap: var(--space-32);
+  }
+
+  .footer__brand {
+    order: 1;
+  }
+
+  .footer__social {
+    order: 2;
+  }
+
+  .footer__legal {
+    order: 3;
+  }
+
+  .footer__brand .logo {
+    --logo-w: 132px;
+    margin-bottom: 21px;
+  }
+
+  .footer__hq {
+    line-height: 24px;
+  }
+
+  .footer .u-link {
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  .footer__label {
+    margin: 0 0 var(--space-24);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    opacity: 0.5;
+  }
+
+  .footer__social ul {
+    flex-wrap: nowrap;
+    gap: 7.8px;
+  }
+
+  .footer__social li {
+    flex: 0 1 48px;
+  }
+
+  .footer__social a {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    color: #000;
+  }
+
+  .footer__social svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .footer__legal .footer__label {
+    margin-bottom: var(--space-16);
+  }
+
+  .footer__legal ul {
+    max-width: none;
+    gap: var(--space-32);
+    font-family: var(--f-display);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: 0;
+  }
+
+  /* 48px targets around the short footer links */
+  .footer__legal a,
+  .footer__hq .u-link,
+  .footer__bottom .u-link {
+    position: relative;
+  }
+
+  .footer__legal a::after,
+  .footer__hq .u-link::after,
+  .footer__bottom .u-link::after {
+    content: "";
+    position: absolute;
+    inset: -17px 0;
+  }
+
+  .footer__bottom {
+    gap: var(--space-8);
+    margin-top: var(--space-32);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ---------- reduced motion: the same layout, static ---------- */
+  /* the nav never changes state here, so it stays solid */
+  .is-static .nav.is-plain:not(.menu-open) .nav__brand,
+  .is-static .nav.is-plain:not(.menu-open) .nav__menu {
+    background: var(--white);
+  }
+
+  .is-static .stats__stage {
+    display: block;
+    min-height: 0;
+    padding-top: 0;
+  }
+
+  .is-static .stats__media {
+    height: 300px;
+  }
+
+  .is-static .stats__media img {
+    --w: 100%;
+  }
+
+  .is-static .stats__panel {
+    padding-block: var(--space-48);
+  }
+}
+
+@media (max-width: 374px) {
+  .cx__title {
+    font-size: 26px;
+    line-height: 32px;
+  }
+}
+
+/* narrowest phones: the same layout, one size down */
+@media (max-width: 359px) {
+  .cx__title {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .sx__title {
+    font-size: 28px;
+    line-height: 34px;
+  }
+
+  .sx__label {
+    font-size: 16px;
+  }
+
+  .cta-card .btn {
+    padding-inline: var(--space-12);
+    letter-spacing: 0;
+  }
+}
+
+/* short phones: the hero text and the photo share less height */
+@media (max-width: 900px) and (max-height: 640px) {
+  .sx__intro {
+    padding-top: 72px;
+  }
+
+  .sx__pill,
+  .sx__title {
+    margin-bottom: var(--space-12);
+  }
+
+  .cx__stage > .container {
+    top: 72px;
+  }
+
+  .cx__track {
+    padding-top: 200px;
+  }
+}
+
+/* phones on their side */
+@media (max-width: 900px) and (max-height: 480px) {
+  .sx__title,
+  .sx__lede {
+    max-width: none;
+  }
+
+  .sx__title,
+  .cx__title {
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .sx__steps {
+    bottom: var(--space-24);
+  }
+
+  .cx__stage > .container {
+    top: 64px;
+  }
+
+  .cx__track {
+    padding-top: 138px;
+  }
+
+  .cx .svc-card {
+    gap: var(--space-8) var(--space-12);
+    min-height: 0;
+  }
+
+  .cx .svc-card__copy {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}

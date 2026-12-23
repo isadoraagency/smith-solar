@@ -62,6 +62,16 @@
     if (!btn || !panel) return { close() {} };
     let open = false;
 
+    // Discover opens in place, on pages whose menu has the sub-links
+    const toggle = $("[data-menu-toggle]", panel);
+    const setDiscover = (on) => {
+      if (!toggle) return;
+      toggle.setAttribute("aria-expanded", String(on));
+      $("#menu-discover", panel).classList.toggle("is-open", on);
+    };
+    toggle && toggle.addEventListener("click", () => setDiscover(toggle.getAttribute("aria-expanded") !== "true"));
+    const items = $$("[data-menu-item]", panel);
+
     const show = () => {
       open = true;
       panel.hidden = false;
@@ -69,7 +79,7 @@
       nav.classList.add("menu-open");
       lenis && lenis.stop();
       gsap.fromTo(panel, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.9, ease: "expo.inOut" });
-      gsap.fromTo(panel.children, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, stagger: 0.06, delay: 0.35 });
+      gsap.fromTo(items.length ? items : panel.children, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, stagger: 0.06, delay: 0.35 });
     };
     const close = () => {
       if (!open) return;
@@ -77,7 +87,7 @@
       btn.setAttribute("aria-expanded", "false");
       nav.classList.remove("menu-open");
       lenis && lenis.start();
-      gsap.to(panel, { clipPath: "inset(0 0 100% 0)", duration: 0.7, ease: "expo.inOut", onComplete: () => (panel.hidden = true) });
+      gsap.to(panel, { clipPath: "inset(0 0 100% 0)", duration: 0.7, ease: "expo.inOut", onComplete: () => { panel.hidden = true; setDiscover(false); } });
     };
 
     btn.addEventListener("click", () => (open ? close() : show()));

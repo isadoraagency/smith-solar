@@ -519,7 +519,8 @@ ul {
 }
 
 .nav__links a:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--yellow) !important;
+  color: var(--ink) !important;
 }
 
 /* Discover dropdown: opens on hover / keyboard focus (JS adds .is-open for touch) */
@@ -918,7 +919,7 @@ ul {
    ========================================================================== */
 .statement {
   position: relative;
-  background: var(--paper);
+  background: var(--white);
 }
 
 .statement__stage {

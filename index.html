@@ -16,6 +16,14 @@
 
   <link rel="preload" as="image" href="assets/img/hero-poster.jpg" />
   <link rel="stylesheet" href="css/style.css" />
+  <!-- design system: desktop (901px and up) -->
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"
+    media="(min-width: 901px)" />
+  <link rel="stylesheet" href="css/design-system.css" />
+  <!-- homepage mobile layout: applies at 900px and below only -->
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono&display=swap" rel="stylesheet"
+    media="(max-width: 900px)" />
+  <link rel="stylesheet" href="css/home-mobile.css" />
 </head>
 
 <body class="is-loading">
@@ -131,11 +139,42 @@
     </button>
   </header>
 
-  <div class="mobile-menu" id="mobile-menu" hidden>
-    <a href="#services">Services</a>
-    <a href="#categories">Equipment</a>
-    <a href="#stats">Discover</a>
-    <a href="#contact" class="btn btn--yellow"><span class="btn__label" data-label="Talk to an expert">Talk to an
+  <div class="mobile-menu" id="mobile-menu" data-lenis-prevent hidden>
+    <div class="menu__switch" role="group" aria-label="Division" data-menu-item>
+      <a href="https://isadoraagency.github.io/smith-prototype/">Electronics</a>
+      <a href="#" class="is-active" aria-current="page">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <path
+            d="M9 2.25V3.75M3.98559 5.48559L2.92493 4.42493M14.0143 5.48559L15.075 4.42493M4.5 11.25C4.5 8.76472 6.51472 6.75 9 6.75C11.4853 6.75 13.5 8.76472 13.5 11.25M4.5 11.25H13.5M4.5 11.25H1.5M13.5 11.25H16.5M14.25 14.25H3.75"
+            stroke-linecap="round" stroke-linejoin="round" stroke="currentColor" />
+        </svg>
+        Solar
+      </a>
+    </div>
+    <nav aria-label="Mobile">
+      <ul>
+        <li data-menu-item><a href="products.html" class="menu__link">Products</a></li>
+        <li data-menu-item><a href="services.html" class="menu__link">Services</a></li>
+        <li data-menu-item>
+          <button type="button" class="menu__link" aria-expanded="false" aria-controls="menu-discover" data-menu-toggle>
+            Discover
+            <svg class="menu__chev" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="menu__sub" id="menu-discover">
+            <ul>
+              <li><a href="#">Why Smith Solar</a></li>
+              <li><a href="#">Learn Center</a></li>
+              <li><a href="#">FAQ</a></li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+    </nav>
+    <a href="#contact" class="btn btn--yellow" data-menu-item><span class="btn__label"
+        data-label="Talk to an expert">Talk to an
         expert</span></a>
   </div>
 
@@ -152,7 +191,7 @@
         <!-- Section 1 -->
         <div class="hero__intro container">
           <h1 class="hero__title display-xl" data-split>
-            Large-Scale<br />Solar Procurement
+            Large-Scale <br />Solar Procurement
           </h1>
           <p class="pill pill--blue hero__pill">
             100kW to 100MW+ Solar Projects
@@ -505,12 +544,12 @@
           <ul class="stats__list">
             <li class="stat" data-stat>
               <span class="stat__num mono"><span data-count="25">25</span>+</span>
-              <span class="stat__label">Certifications &amp;<br />Accreditations</span>
+              <span class="stat__label">Certifications &amp; <br />Accreditations</span>
               <i class="stat__rule"></i>
             </li>
             <li class="stat" data-stat>
               <span class="stat__num mono"><span data-count="22">22</span>×</span>
-              <span class="stat__label">Top-Ranked Independent<br />Global Distributor</span>
+              <span class="stat__label">Top-Ranked Independent <br />Global Distributor</span>
               <i class="stat__rule"></i>
             </li>
             <li class="stat" data-stat>
@@ -574,7 +613,7 @@
 
         <div class="cats__foot">
           <h2 class="display-md" data-split-lines>
-            Supporting product categories<br />we’re expert in
+            Supporting product categories <br />we’re expert in
           </h2>
           <a href="#" class="btn btn--outline-light btn--lg"><span class="btn__label" data-label="Learn more">Learn
               more</span></a>
@@ -600,7 +639,10 @@
         <div class="dots-col" aria-hidden="true"><i></i><i></i><i></i></div>
 
         <article class="cta-card cta-card--dark" data-flip>
-          <img class="cta-card__bg" src="assets/img/meeting.png" alt="" loading="lazy" />
+          <picture>
+            <source media="(max-width: 900px)" srcset="assets/img/meeting.png" />
+            <img class="cta-card__bg" src="assets/img/meeting.png" alt="" loading="lazy" />
+          </picture>
           <div class="cta-card__top">
             <h3 class="display-sm">Discuss a Solar Project</h3>
             <p>
@@ -621,7 +663,7 @@
     <div class="footer__inner container">
       <div class="footer__top">
         <h2 class="display-md" data-split-lines>
-          Good projects start early.<br />So do we.
+          Good projects start early. <br />So do we.
         </h2>
         <div class="footer__ctas" data-foot-fade>
           <a href="#" class="btn btn--yellow btn--xl"><span class="btn__label" data-label="Contact us">Contact
@@ -643,6 +685,13 @@
             5306 Hollister Street | Houston, TX 77040 |<br />
             1.800.468.7866 <span class="footer__sep">|</span>
             <a href="#" class="u-link">Global Locations</a>
+          </address>
+          <!-- mobile only (css/home-mobile.css) -->
+          <address class="footer__hq--mobile">
+            <a class="u-link"
+              href="https://www.google.com/maps/search/?api=1&amp;query=5306+Hollister+Street+Houston+TX+77040"
+              target="_blank" rel="noopener">5306 Hollister Street, Houston, TX 77040</a>
+            <a class="u-link" href="tel:+18004687866">1.800.468.7866</a>
           </address>
         </div>
         <nav class="footer__legal" aria-label="Legal" data-foot-fade>

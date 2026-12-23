@@ -28,6 +28,9 @@
     const rules = $$(".stat__rule", root);
     const counters = $$("[data-count]", root);
     const rollers = $$("[data-roll]", root);
+    // phones: how much of the photo stays, set in CSS as the stage's top padding
+    const photo = () => parseFloat(getComputedStyle(media.parentElement).paddingTop) || media.offsetHeight * 0.42;
+    const photoScale = () => Math.max(photo() / media.offsetHeight, media.offsetWidth / img.offsetWidth);
 
     if (headline) {
       gsap.from(splitWords(headline).words, {
@@ -65,15 +68,16 @@
       if (headline) tl.to(headline, { autoAlpha: 0, y: -40, duration: 0.18, ease: "power1.in" }, 0.02);
       tl.fromTo(
         media,
-        desktop ? { "--cut": 0 } : { clipPath: "inset(0% 0% 0% 0%)" },
+        desktop ? { "--cut": 0 } : { clipPath: "inset(0px 0px 0px 0px)" },
         desktop
           ? { "--cut": 55.2, duration: 0.6, ease: "power2.inOut" }
-          : { clipPath: "inset(0% 0% 58% 0%)", duration: 0.6, ease: "power2.inOut" },
+          : { clipPath: () => `inset(0px 0px ${Math.max(0, media.offsetHeight - photo())}px 0px)`, duration: 0.6, ease: "power2.inOut" },
         0.06,
       )
-        .fromTo(img, { scale: 1.12, x: 0 }, {
-          scale: 1,
+        .fromTo(img, { scale: 1.12, x: 0, y: 0 }, {
+          scale: () => (desktop ? 1 : photoScale()),
           x: () => (desktop ? -window.innerWidth * 0.16 : 0),
+          y: () => (desktop ? 0 : photo() - img.offsetHeight * photoScale()), // ends on the panels, not the sky
           duration: 0.6,
           ease: "power2.inOut",
         }, 0.06)

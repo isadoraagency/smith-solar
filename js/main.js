@@ -12,6 +12,7 @@
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DESKTOP = "(min-width: 901px)";
   const MOBILE = "(max-width: 900px)";
+  const isMobile = () => window.matchMedia(MOBILE).matches;
 
   gsap.registerPlugin(ScrollTrigger, SplitText);
   ScrollTrigger.config({ ignoreMobileResize: true });
@@ -89,23 +90,36 @@
      ------------------------------------------------------------------------ */
   const menuBtn = $(".nav__menu");
   const menu = $("#mobile-menu");
+  const menuToggle = $("[data-menu-toggle]", menu);
+  const menuSub = $("#menu-discover", menu);
   let menuOpen = false;
+
+  function setDiscover(open) {
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuSub.classList.toggle("is-open", open);
+  }
+  menuToggle.addEventListener("click", () =>
+    setDiscover(menuToggle.getAttribute("aria-expanded") !== "true"),
+  );
+  // keep keyboard and screen readers inside the open menu
+  const setPageInert = (on) => $$("main, .footer").forEach((el) => (el.inert = on));
 
   function openMenu() {
     menuOpen = true;
     menu.hidden = false;
     menuBtn.setAttribute("aria-expanded", "true");
     nav.classList.add("menu-open");
+    setPageInert(true);
     lenis && lenis.stop();
     gsap.fromTo(
       menu,
       { clipPath: "inset(0 0 100% 0)" },
-      { clipPath: "inset(0 0 0% 0)", duration: 0.9, ease: "expo.inOut" },
+      { clipPath: "inset(0 0 0% 0)", duration: REDUCED ? 0 : 0.9, ease: "expo.inOut", overwrite: true },
     );
     gsap.fromTo(
-      menu.children,
-      { yPercent: 60, autoAlpha: 0 },
-      { yPercent: 0, autoAlpha: 1, stagger: 0.06, delay: 0.35 },
+      $$("[data-menu-item]", menu),
+      { y: REDUCED ? 0 : 40, autoAlpha: 0 },
+      { y: 0, autoAlpha: 1, stagger: 0.06, delay: REDUCED ? 0 : 0.35, overwrite: true, clearProps: "transform,opacity,visibility" },
     );
   }
   function closeMenu() {
@@ -113,14 +127,21 @@
     menuOpen = false;
     menuBtn.setAttribute("aria-expanded", "false");
     nav.classList.remove("menu-open");
+    setPageInert(false);
     lenis && lenis.start();
     gsap.to(menu, {
       clipPath: "inset(0 0 100% 0)",
-      duration: 0.7,
+      duration: REDUCED ? 0 : 0.7,
       ease: "expo.inOut",
-      onComplete: () => (menu.hidden = true),
+      overwrite: true,
+      onComplete: () => {
+        menu.hidden = true;
+        setDiscover(false);
+      },
     });
   }
+  // rotating or resizing up to the desktop nav
+  window.matchMedia(DESKTOP).addEventListener("change", (e) => e.matches && closeMenu());
   menuBtn.addEventListener("click", () =>
     menuOpen ? closeMenu() : openMenu(),
   );
@@ -347,6 +368,8 @@
      ------------------------------------------------------------------------ */
   // Line-masked reveal that re-splits on resize and keeps its progress.
   function revealLines(el, opts = {}) {
+    // desktop line breaks: hidden by CSS on phones, but SplitText would still break there
+    if (isMobile()) $$("br", typeof el === "string" ? $(el) : el).forEach((br) => br.replaceWith(" "));
     SplitText.create(el, {
       type: "lines",
       mask: "lines",
@@ -418,7 +441,7 @@
       scrollTrigger: {
         trigger: hero,
         start: "top top",
-        end: () => "+=" + window.innerHeight * 3,
+        end: () => "+=" + window.innerHeight * (isMobile() ? 2 : 3),
         pin: true,
         scrub: true,
         anticipatePin: 1,
@@ -653,6 +676,10 @@
     const cards = $$("[data-card]", track);
     const btn = $("[data-track-btn]");
     const farmCanvas = $("[data-farm]", section);
+    // on phones the pinned stage is as tall as the screen without browser toolbars
+    const stage = $(".statement__stage", section);
+    const stageH = () => (isMobile() ? stage.offsetHeight : window.innerHeight);
+    const cardsBg = gsap.utils.interpolate("#ffffff", "#f0f1eb");
 
     // Solar farm backdrop: sits in the pinned stage, so it holds still until
     // the last card leaves. Created after the pin below.
@@ -705,7 +732,7 @@
       centers = cards.map((c) => c.offsetTop + c.offsetHeight / 2);
       cardH = cards[0].offsetHeight;
     };
-    const travel = () => window.innerHeight / 2 + centers[centers.length - 1];
+    const travel = () => stageH() / 2 + centers[centers.length - 1];
 
     const setters = cards.map((c) => ({
       rx: gsap.quickSetter(c, "rotationX", "deg"),
@@ -728,7 +755,9 @@
     });
 
     const update = () => {
-      const vh = window.innerHeight;
+      const mobile = isMobile();
+      const [tiltX, tiltZ, depth] = mobile ? [36, 2.5, -120] : [58, 5, -220]; // gentler on small screens
+      const vh = stageH();
       const y = gsap.getProperty(track, "y");
       const span = vh / 2 + cardH / 2;
       cards.forEach((card, i) => {
@@ -737,9 +766,9 @@
         const leave = clamp01((vh / 2 - center) / span); // 0 at centre → 1 at top edge
         const e = 1 - Math.pow(1 - enter, 3);
         const st = setters[i];
-        st.rx(58 * (1 - e) - 10 * leave);
-        st.rz(-5 * (1 - e) * (i % 2 ? -1 : 1));
-        st.z(-220 * (1 - e) - 60 * leave);
+        st.rx(tiltX * (1 - e) - 10 * leave);
+        st.rz(-tiltZ * (1 - e) * (i % 2 ? -1 : 1));
+        st.z(depth * (1 - e) - 60 * leave);
         st.s(1 - 0.04 * leave);
         st.o(Math.min(1, enter * 1.8) * (1 - 0.25 * leave));
         card.style.setProperty("--dots", clamp01((enter - 0.75) / 0.25).toFixed(3));
@@ -752,6 +781,7 @@
         set(1 - t * t * (3 - 2 * t)); // smoothstep
       });
       textS(1 - 0.04 * first);
+      section.style.backgroundColor = mobile ? cardsBg(first) : ""; // white behind the text, beige behind the cards
       // Button follows the last card in
       const lastCard = clamp01(
         (vh + cardH / 2 - (vh + y + centers[cards.length - 1])) / span,
@@ -833,19 +863,34 @@
       ease: "power2.out",
       scrollTrigger: { trigger: ".compare", start: "top 85%", toggleActions: "play none none reverse" },
     });
-    gsap.from("[data-compare]", {
+    const rise = {
       y: 90,
       rotationX: 8,
       transformPerspective: 1600,
       transformOrigin: "50% 100%",
       duration: 1.4,
-      stagger: 0.14,
-      scrollTrigger: {
-        trigger: ".compare",
-        start: "top 85%",
-        toggleActions: "play none none reverse",
-      },
-    });
+    };
+    if (isMobile()) {
+      // stacked: each card rises as it arrives (the card above is the trigger's
+      // reference, so the card's own offset doesn't shift its start)
+      $$("[data-compare]").forEach((card) =>
+        gsap.from(card, {
+          ...rise,
+          y: 70,
+          scrollTrigger: { trigger: card, start: "top 92%", toggleActions: "play none none reverse" },
+        }),
+      );
+    } else {
+      gsap.from("[data-compare]", {
+        ...rise,
+        stagger: 0.14,
+        scrollTrigger: {
+          trigger: ".compare",
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+        },
+      });
+    }
     gsap.from(".sourcing .dots-col i", {
       scale: 0,
       duration: 0.8,
@@ -856,6 +901,19 @@
         start: "top 80%",
         toggleActions: "play none none reverse",
       },
+    });
+
+    // Phones: the engineer photo drifts inside its frame
+    gsap.matchMedia().add(MOBILE, () => {
+      gsap.fromTo(
+        "[data-compare-img]",
+        { yPercent: 5 },
+        {
+          yPercent: -5,
+          ease: "none",
+          scrollTrigger: { trigger: ".compare__media", start: "top bottom", end: "bottom top", scrub: true },
+        },
+      );
     });
 
     // Emphasis on "How we work": pin, slide the white card away and open the
@@ -941,6 +999,68 @@
         },
       },
     );
+
+    // Phones: the section is taller than the screen. It pins while the photo
+    // shrinks to its top 300px and the first rows count up; the rest of the list
+    // then scrolls on, each row counting up as it arrives.
+    const buildMobile = () => {
+      const PHOTO = 300;
+      const media = $("[data-stats-media]");
+      const img = $("[data-stats-img]");
+      const showRow = (row) => {
+        const el = $("[data-count]", row);
+        const c = { v: 0 };
+        el.textContent = 0;
+        return gsap
+          .timeline({ defaults: { ease: "power2.out" } })
+          .from(row, { y: 40, autoAlpha: 0, duration: 0.9, ease: "power3.out" }, 0)
+          .from($(".stat__rule", row), { scaleX: 0, duration: 0.9 }, 0.2)
+          .to(c, { v: Number(el.dataset.count), duration: 1.1, onUpdate: () => (el.textContent = Math.round(c.v)) }, 0.05);
+      };
+      const inView = rows.filter((r) => r.getBoundingClientRect().top - section.getBoundingClientRect().top < window.innerHeight * 0.85);
+
+      const tl = gsap
+        .timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: () => "+=" + window.innerHeight * 1.1,
+            pin: true,
+            scrub: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            refreshPriority: 10,
+          },
+        })
+        .to(headline, { autoAlpha: 0, y: -40, duration: 0.2, ease: "power1.in" }, 0.06)
+        .fromTo(
+          media,
+          { clipPath: "inset(0px 0px 0px 0px)" },
+          { clipPath: () => `inset(0px 0px ${Math.max(0, media.offsetHeight - PHOTO)}px 0px)`, duration: 0.6, ease: "power2.inOut" },
+          0.1,
+        )
+        .fromTo(
+          img,
+          { scale: 1.12 },
+          { scale: () => Math.max(PHOTO / media.offsetHeight, media.offsetWidth / img.offsetWidth), duration: 0.6, ease: "power2.inOut" },
+          0.1,
+        );
+      inView.forEach((row, i) => tl.add(showRow(row).duration(0.3).paused(false), 0.36 + i * 0.13));
+      tl.to({}, { duration: 0.1 });
+
+      rows
+        .filter((r) => !inView.includes(r))
+        .forEach((row) =>
+          ScrollTrigger.create({
+            trigger: row,
+            pinnedContainer: section,
+            start: "top 92%",
+            animation: showRow(row),
+            toggleActions: "play none none reverse",
+          }),
+        );
+    };
 
     const build = (isDesktop) => {
       const counts = counters.map(() => ({ v: 0 }));
@@ -1033,7 +1153,7 @@
     }
 
     gsap.matchMedia().add({ desktop: DESKTOP, mobile: MOBILE }, (ctx) => {
-      build(ctx.conditions.desktop);
+      ctx.conditions.desktop ? build(true) : buildMobile();
       return () =>
         counters.forEach((el) => (el.textContent = el.dataset.count));
     });
@@ -1198,10 +1318,12 @@
       transformPerspective: 1600,
       transformOrigin: "50% 100%",
     });
+    const from = isMobile() ? { rotationX: 22, z: -90, y: 70 } : { rotationX: 34, z: -180, y: 110 };
+    const tilt = isMobile() ? 1.5 : 3;
     cards.forEach((card, i) => {
       gsap.fromTo(
         card,
-        { rotationX: 34, rotationZ: i ? 3 : -3, z: -180, y: 110, opacity: 0 },
+        { ...from, rotationZ: i ? tilt : -tilt, opacity: 0 },
         {
           rotationX: 0,
           rotationZ: 0,
@@ -1224,8 +1346,8 @@
       stagger: 0.1,
       ease: "back.out(3)",
       scrollTrigger: {
-        trigger: ".prefoot",
-        start: "top 70%",
+        trigger: isMobile() ? ".prefoot .dots-col" : ".prefoot",
+        start: isMobile() ? "top 88%" : "top 70%",
         toggleActions: "play none none reverse",
       },
     });
@@ -1238,7 +1360,7 @@
     const footer = $("[data-footer]");
     gsap.fromTo(
       ".footer__inner",
-      { yPercent: -14 },
+      { yPercent: isMobile() ? -5 : -14 },
       {
         yPercent: 0,
         ease: "none",
@@ -1302,6 +1424,27 @@
       ease: "expo.inOut",
       scrollTrigger: st,
     });
+    if (isMobile()) {
+      // taller than the screen: each block arrives as it scrolls in
+      $$("[data-foot-fade]").forEach((el) =>
+        gsap.from(el, {
+          y: 28,
+          autoAlpha: 0,
+          duration: 1.2,
+          scrollTrigger: { trigger: el, start: "top 98%", toggleActions: "play none none reverse" },
+        }),
+      );
+      gsap.from(".footer__social li", {
+        scale: 0.4,
+        autoAlpha: 0,
+        stagger: 0.05,
+        duration: 0.9,
+        delay: 0.2,
+        ease: "back.out(2.2)",
+        scrollTrigger: { trigger: ".footer__social", start: "top 92%", toggleActions: "play none none reverse" },
+      });
+      return;
+    }
     gsap.from("[data-foot-fade]", {
       y: 36,
       autoAlpha: 0,

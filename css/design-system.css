@@ -1,0 +1,2110 @@
+/* ==========================================================================
+   Smith Solar — design system, desktop
+   Restyles every page to match Figma at 1440px. Spec: DESIGN-SYSTEM.md.
+
+   Loads last, and everything sits inside (min-width: 901px), so the mobile
+   layouts are untouched: css/home-mobile.css and css/services-mobile.css own
+   those. It only sets colour, type, spacing and size. Motion stays in style.css,
+   services.css, products.css and js/: don't set transform, clip-path, opacity,
+   will-change or transition on animated elements here.
+   ========================================================================== */
+@media (min-width: 901px) {
+
+  /* ==========================================================================
+     Tokens
+     ========================================================================== */
+  :root {
+    /* surfaces */
+    --solar-yellow: #ffd001;
+    --solar-yellow-hover: #e6bb00;
+    --solar-blue: #2c8bff;
+    /* Power Blue: black text only */
+    --solar-blue-dark: #0b63ce;
+    --solar-blue-light: #b9caeb;
+    --solar-cobalt: #00253e;
+    --solar-subtle: #f8f8f8;
+    --solar-muted: #f0f1eb;
+    --solar-sand: #d5d5c9;
+    --solar-dark: #181818;
+
+    /* text */
+    --solar-text: #00253e;
+    --solar-text-warm: #15120f;
+    --solar-text-body: rgba(25, 33, 52, 0.7);
+    --solar-text-muted: #5f5b55;
+    --solar-text-subtle: #5d6276;
+    --solar-link: #0b63ce;
+
+    /* lines */
+    --solar-border: #d5d5c9;
+    --solar-gridline: #5f5f5f;
+    --solar-dash: repeating-linear-gradient(90deg, var(--solar-gridline) 0 1px, transparent 1px 6px);
+    --solar-ring: 0 0 0 4px rgba(44, 139, 255, 0.22);
+
+    /* status */
+    --solar-in-stock: #137a4d;
+    --solar-low-stock: #8a6100;
+    --solar-out-of-stock: #c2341f;
+
+    /* photo overlays */
+    --solar-overlay-text: rgba(0, 0, 0, 0.6);
+    --solar-overlay-photo: rgba(0, 0, 0, 0.4);
+    --solar-overlay-card: rgba(0, 0, 0, 0.8);
+
+    /* nav fills */
+    --solar-nav-glass: rgba(255, 255, 255, 0.09);
+    --solar-nav-plain: rgba(12, 12, 12, 0.08);
+    --solar-nav-shadow: 0 6px 24px -14px rgba(0, 0, 0, 0.25);
+
+    /* spacing and radius */
+    --space-4: 4px;
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --space-48: 48px;
+    --space-64: 64px;
+    --radius-4: 4px;
+    --radius-8: 8px;
+    --radius-16: 16px;
+    --radius-24: 24px;
+    --radius-32: 32px;
+
+    /* buttons, nav, pills */
+    --f-label: "Geist Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+    /* names the other stylesheets use, pointed at the values above */
+    --yellow: var(--solar-yellow);
+    --yellow-deep: var(--solar-yellow-hover);
+    --blue: var(--solar-blue);
+    --blue-deep: var(--solar-blue-dark);
+    --ink: var(--solar-dark);
+    --ink-2: var(--solar-text-muted);
+    --paper: var(--solar-subtle);
+    --paper-2: var(--solar-muted);
+    --grey: var(--solar-muted);
+    --radius: var(--radius-16);
+
+    /* 48 at 1440; the nav and the homepage sections use the wider margin (64) */
+    --gutter: clamp(24px, 3.334vw, 48px);
+    --gutter-wide: clamp(32px, 4.445vw, 64px);
+    --nav-top: clamp(16px, 2.084vw, 30px);
+  }
+
+  .nav,
+  .hero,
+  .statement,
+  .sourcing,
+  .cats,
+  .prefoot {
+    --gutter: var(--gutter-wide);
+  }
+
+  .page-services .prefoot {
+    --gutter: clamp(24px, 3.334vw, 48px);
+  }
+
+  :focus-visible {
+    outline-offset: 2px;
+  }
+
+  /* ==========================================================================
+     Type
+     ========================================================================== */
+  .display-xl,
+  .display-lg,
+  .display-md {
+    letter-spacing: -0.01em;
+  }
+
+  .display-xl {
+    font-size: clamp(48px, 5vw, 72px);
+    line-height: 1.0556;
+  }
+
+  .display-lg {
+    font-size: clamp(40px, 3.889vw, 56px);
+    line-height: 1.1072;
+  }
+
+  .display-md {
+    font-size: clamp(34px, 3.334vw, 48px);
+    line-height: 1.125;
+  }
+
+  .display-sm {
+    font-size: clamp(30px, 2.778vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.005em;
+  }
+
+  /* ==========================================================================
+     Pills
+     ========================================================================== */
+  .pill,
+  .pill--sm {
+    height: 36px;
+    padding: 0 24px;
+    font-family: var(--f-label);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  .pill--blue {
+    color: #000;
+  }
+
+  .pill--white,
+  .pill--grey {
+    color: var(--solar-text);
+  }
+
+  /* ==========================================================================
+     Buttons
+     ========================================================================== */
+  .btn {
+    min-height: 52px;
+    padding: 15px 23px;
+    font-family: var(--f-label);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+  }
+
+  .btn--yellow:hover {
+    background: var(--solar-yellow-hover);
+  }
+
+  .btn--ghost,
+  .btn--outline-light {
+    border-color: var(--white);
+  }
+
+  .btn--ghost:hover,
+  .btn--outline-light:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--white);
+  }
+
+  .btn--outline-dark {
+    border-color: var(--solar-cobalt);
+    color: var(--solar-cobalt);
+  }
+
+  .btn--outline-dark:hover {
+    background: rgba(0, 37, 62, 0.06);
+    color: var(--solar-cobalt);
+  }
+
+  .btn--white:hover {
+    background: var(--solar-muted);
+    color: var(--ink);
+  }
+
+  /* ==========================================================================
+     Nav
+     ========================================================================== */
+  /* the solid pill reaches 12px left of the logo, so the logo sits on the margin */
+  .nav__brand {
+    margin-left: -12px;
+    padding: 2px 4px 2px 12px;
+    border-radius: var(--radius-8);
+  }
+
+  .nav__brand .logo {
+    --logo-w: 140px;
+    min-height: 48px;
+  }
+
+  .nav__switch {
+    padding: 4px;
+    gap: 4px;
+    border-color: var(--white);
+  }
+
+  .nav__switch-item {
+    height: 38px;
+    border-radius: var(--radius-4);
+    line-height: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  .nav__switch-item.is-active {
+    color: var(--solar-text);
+  }
+
+  .nav__switch-item:not(.is-active):hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  /* 48px targets around the 38px items */
+  .nav__switch-item {
+    position: relative;
+  }
+
+  .nav__switch-item::after {
+    content: "";
+    position: absolute;
+    inset: -5px 0;
+  }
+
+  .nav__links {
+    gap: 0;
+    padding: 0;
+    border-radius: var(--radius-8);
+    background: var(--solar-nav-glass);
+  }
+
+  .nav__links a {
+    height: 52px;
+    padding: 0 16px;
+    border-radius: var(--radius-8);
+    font-family: var(--f-label);
+    font-size: 16px;
+    line-height: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  .nav__drop-btn {
+    gap: 8px;
+  }
+
+  .nav__chev {
+    width: 16px;
+    height: 16px;
+  }
+
+  .nav__cta {
+    min-width: 226px;
+  }
+
+  .nav__drop:hover .nav__drop-btn,
+  .nav__drop.is-open .nav__drop-btn,
+  .nav.is-light .nav__drop:hover .nav__drop-btn,
+  .nav.is-light .nav__drop.is-open .nav__drop-btn {
+    background: var(--yellow);
+    color: #000;
+  }
+
+  .nav__drop-panel {
+    top: calc(100% + 7px);
+    width: min(366px, calc(100vw - 2 * var(--gutter)));
+    border-radius: var(--radius-8);
+  }
+
+  .nav__drop-panel::before {
+    height: 9px;
+  }
+
+  .nav__links .nav__drop-item {
+    height: 52px;
+    padding: 0 16px;
+    background: var(--solar-cobalt);
+    font-size: 14px;
+  }
+
+  /* solid: white pills over content (the switch is the same on the plain nav) */
+  .nav.is-light .nav__switch {
+    border-color: #000;
+    color: #000;
+  }
+
+  .nav.is-light .nav__switch-item.is-active {
+    background: #000;
+    color: var(--white);
+  }
+
+  .nav.is-light .nav__switch-item:not(.is-active):hover {
+    background: rgba(29, 29, 29, 0.12);
+  }
+
+  .nav.is-light .nav__links {
+    color: #000;
+  }
+
+  /* plain: black, no fill, over white and Power Blue */
+  .nav.is-plain .nav__brand {
+    color: #000;
+  }
+
+  .nav.is-plain .nav__links {
+    background: var(--solar-nav-plain);
+  }
+
+  /* reduced motion: the nav never changes state, so it stays solid */
+  .is-static .nav.is-plain .nav__brand,
+  .is-static .nav.is-plain .nav__links {
+    background: var(--white);
+    box-shadow: var(--solar-nav-shadow);
+  }
+
+  /* ==========================================================================
+     Service card
+     ========================================================================== */
+  .svc-card {
+    --cw: min(698px, calc(100vw - 2 * var(--gutter)));
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--space-24);
+    height: 307px;
+    padding: 26px 48px 26px 24px;
+    border-radius: var(--radius-32);
+    box-shadow: none;
+  }
+
+  .svc-card::before {
+    --d: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Crect width='6' height='6' rx='1.3' fill='%2300253e'/%3E%3C/svg%3E");
+    inset: -12px -14px;
+  }
+
+  /* 32 between title and copy, closing up to 8 when the copy runs long */
+  .svc-card__body,
+  .cx .svc-card__body {
+    display: grid;
+    grid-template-rows: auto minmax(8px, 32px) auto minmax(0, 8px) auto;
+    align-content: center;
+    padding: 0;
+  }
+
+  .svc-card__title,
+  .cx .svc-card__title {
+    grid-row: 1;
+    padding-top: 0;
+    font-size: 32px;
+    line-height: 40px;
+    letter-spacing: 0;
+    color: var(--solar-text-warm);
+  }
+
+  .svc-card__copy,
+  .cx .svc-card__copy {
+    grid-row: 3;
+    max-width: 351px;
+    margin-top: 0;
+    font-size: 18px;
+    line-height: 27px;
+    color: var(--solar-text-muted);
+  }
+
+  .svc-card__link {
+    grid-row: 5;
+    justify-self: start;
+    position: relative;
+    gap: 8px;
+    margin-top: 0;
+    font-size: 18px;
+    line-height: 24px;
+    color: #000;
+  }
+
+  /* 48px target around the 24px line */
+  .svc-card__link::after {
+    content: "";
+    position: absolute;
+    inset: -12px 0;
+  }
+
+  .svc-card__link-txt {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .svc-card__link svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ==========================================================================
+     Dot columns
+     ========================================================================== */
+  .dots-col i {
+    width: 6px;
+    height: 6px;
+    margin-top: 0;
+    border-radius: 1.3px;
+    background: var(--solar-cobalt);
+  }
+
+  .dots-col i:nth-child(2) {
+    visibility: visible;
+  }
+
+  .dots-col i:last-child {
+    margin: 0;
+  }
+
+  .sourcing .dots-col i {
+    background: var(--blue);
+  }
+
+  .sourcing .dots-col i:first-child {
+    margin-top: -10px;
+  }
+
+  .sourcing .dots-col i:last-child {
+    margin-bottom: -10px;
+  }
+
+  /* ==========================================================================
+     Home — hero
+     ========================================================================== */
+  .hero__shade {
+    background: var(--solar-overlay-text);
+  }
+
+  .hero__title {
+    top: clamp(130px, 11.74vw, 169px);
+  }
+
+  /* title top + its two lines + 24 */
+  .hero__pill {
+    top: calc(clamp(130px, 11.74vw, 169px) + clamp(48px, 5vw, 72px) * 2.1112 + 24px);
+    height: 36px;
+  }
+
+  .hero__aside {
+    right: calc(var(--gutter) - 8px);
+    bottom: clamp(72px, 6.05vw, 87px);
+    width: min(432px, 100% - 2 * var(--gutter));
+  }
+
+  .hero__lede {
+    max-width: 354px;
+    margin-bottom: var(--space-48);
+    font-size: 18px;
+    line-height: 27px;
+  }
+
+  .hero__ctas {
+    gap: var(--space-12);
+  }
+
+  .hero__scroll {
+    bottom: clamp(92px, 7.71vw, 111px);
+    gap: 12px;
+    font-family: var(--f-label);
+    line-height: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  .hero__scroll::after {
+    content: "";
+    position: absolute;
+    inset: -13px 0;
+  }
+
+  .hero__scroll-icon {
+    width: 23px;
+    height: 23px;
+    border-radius: 2px;
+    background: var(--solar-cobalt);
+  }
+
+  .hero__outro-inner {
+    margin-left: calc(50% + 10px);
+    margin-top: clamp(116px, 14.3vh, 160px);
+    max-width: 646px;
+    padding-right: 0;
+  }
+
+  .hero__outro .display-lg {
+    margin-bottom: var(--space-48);
+  }
+
+  /* ==========================================================================
+     Home — statement
+     ========================================================================== */
+  .statement__text {
+    max-width: min(1040px, 100% - 2 * var(--gutter));
+    padding-inline: 0;
+    font-size: clamp(32px, 2.778vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+  }
+
+  /* ==========================================================================
+     Home — sourcing (compare cards)
+     The blue card keeps its 22px corners: the scroll animation clips it to them.
+     ========================================================================== */
+  .sourcing {
+    padding: 80px 0;
+  }
+
+  .sourcing__title {
+    margin-bottom: 45px;
+    padding-left: 0;
+  }
+
+  .sourcing__cta {
+    margin-top: 42px;
+  }
+
+  .sourcing__cta .btn {
+    min-width: 256px;
+  }
+
+  .compare {
+    --pad: 0px;
+  }
+
+  .compare__card {
+    min-height: clamp(400px, 32.15vw, 463px);
+    padding: clamp(32px, 3.334vw, 48px);
+    border-radius: var(--radius-24);
+  }
+
+  .compare__card--blue {
+    border-radius: 22px;
+    color: #000;
+  }
+
+  .compare__body {
+    padding: clamp(32px, 3.334vw, 48px);
+  }
+
+  .compare__media::after {
+    background: linear-gradient(90deg, rgba(44, 139, 255, 0.4), rgba(44, 139, 255, 0) 35%);
+  }
+
+  .compare__head {
+    margin-bottom: var(--space-32);
+  }
+
+  .compare__title {
+    max-width: 480px;
+    font-size: clamp(26px, 2.223vw, 32px);
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  .compare__card--light .compare__title {
+    color: var(--solar-text-warm);
+  }
+
+  .compare__copy,
+  .compare__card--blue .compare__copy {
+    max-width: 414px;
+    padding-top: var(--space-32);
+    line-height: 27px;
+    color: #000;
+    opacity: 1;
+  }
+
+  /* ==========================================================================
+     Stats (home) and advantages (services)
+     ========================================================================== */
+  .stats__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--solar-overlay-text);
+    pointer-events: none;
+  }
+
+  .stats--detail .stats__media::after {
+    background: var(--solar-overlay-photo);
+  }
+
+  .stats__headline {
+    z-index: 1;
+    font-size: clamp(34px, 3.334vw, 48px);
+    line-height: 1.125;
+    text-shadow: none;
+  }
+
+  .stat {
+    padding: 24px 0 25px;
+  }
+
+  .stat__num {
+    font-family: var(--f-label);
+    font-size: clamp(48px, 4.723vw, 68px);
+    line-height: 72px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .stat__label {
+    font-size: clamp(18px, 1.667vw, 24px);
+    line-height: 1.25;
+    color: #000;
+  }
+
+  .stat__rule {
+    height: 1px;
+    background: var(--solar-dash);
+  }
+
+  .stat--detail {
+    column-gap: var(--space-24);
+    padding: 26px 0 27px;
+  }
+
+  .stat__title {
+    margin-bottom: 8px;
+    font-size: clamp(20px, 1.667vw, 24px);
+    line-height: 1.25;
+    color: #000;
+  }
+
+  .stat__desc {
+    max-width: 375px;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--solar-text-muted);
+  }
+
+  .stat--detail:nth-child(2) .stat__desc {
+    max-width: 430px;
+  }
+
+  .stat__icon {
+    width: clamp(62px, 5.695vw, 82px);
+  }
+
+  /* ==========================================================================
+     Home — categories
+     The list stays below the fixed nav (Figma draws this section without it).
+     ========================================================================== */
+  .cats__tint {
+    background: var(--solar-overlay-text);
+  }
+
+  .cats__list {
+    font-family: var(--f-label);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  .cats__item {
+    padding: 10px 0;
+    opacity: 1;
+  }
+
+  .cats__dot {
+    width: 11px;
+    height: 11px;
+    box-shadow: none;
+  }
+
+  .cats__foot h2 {
+    margin-bottom: var(--space-32);
+    font-size: clamp(32px, 2.778vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.005em;
+  }
+
+  .cats__foot .btn {
+    min-width: 210px;
+  }
+
+  /* ==========================================================================
+     CTA cards
+     ========================================================================== */
+  .prefoot {
+    padding-block: var(--gutter);
+  }
+
+  .cta-card {
+    gap: var(--space-32);
+    min-height: clamp(390px, 30.98vw, 446px);
+    padding: var(--space-32) clamp(28px, 3.334vw, 48px);
+    border-radius: var(--radius-16);
+  }
+
+  .cta-card--blue {
+    color: #000;
+  }
+
+  .cta-card--dark {
+    background: var(--solar-cobalt);
+  }
+
+  .cta-card--dark::before {
+    background: var(--solar-overlay-card);
+  }
+
+  .cta-card .display-sm {
+    margin-bottom: var(--space-16);
+  }
+
+  .cta-card p {
+    max-width: 415px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  /* ==========================================================================
+     Footer
+     ========================================================================== */
+  .footer__inner {
+    padding: 80px clamp(40px, 6.667vw, 96px);
+  }
+
+  .footer__top {
+    align-items: center;
+  }
+
+  .footer__top h2 {
+    padding-top: 0;
+    font-size: clamp(30px, 3.195vw, 46px);
+    line-height: 1.1305;
+  }
+
+  .footer__ctas .btn {
+    --roll: 3.4em;
+    /* taller button: keeps the rolling copy of the label out of sight */
+    min-width: clamp(170px, 17.6vw, 254px);
+    min-height: 66px;
+  }
+
+  .footer__rule {
+    height: 1px;
+    margin: 63px 0 64px;
+    background: var(--solar-dash);
+  }
+
+  .footer__mid {
+    grid-template-columns: minmax(0, 436fr) minmax(0, 310fr) minmax(0, 412fr);
+    column-gap: 45px;
+  }
+
+  .footer__brand .logo {
+    --logo-w: 132px;
+    margin-bottom: 25px;
+  }
+
+  .footer__hq {
+    line-height: 24px;
+  }
+
+  .footer__legal ul {
+    max-width: 310px;
+    font-size: 14px;
+    line-height: 18px;
+    letter-spacing: 0;
+  }
+
+  .footer__label {
+    margin: 0 0 20px;
+    line-height: 20px;
+    letter-spacing: 0.06em;
+    opacity: 0.5;
+  }
+
+  .footer__social ul {
+    gap: clamp(12px, 1.389vw, 20px);
+  }
+
+  .footer__bottom {
+    margin-top: 64px;
+    font-family: var(--f-label);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.04em;
+  }
+
+  .u-link {
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  /* 48px targets around the short footer links */
+  .footer__hq .u-link,
+  .footer__bottom .u-link {
+    position: relative;
+  }
+
+  .footer__hq .u-link::after,
+  .footer__bottom .u-link::after {
+    content: "";
+    position: absolute;
+    inset: -16px 0;
+  }
+
+  /* these sit 30px apart, so their targets meet without overlapping */
+  .footer__legal a {
+    position: relative;
+  }
+
+  .footer__legal a::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+
+  /* ==========================================================================
+     Services — hero and steps
+     ========================================================================== */
+  .sx__pill {
+    margin-bottom: var(--space-32);
+  }
+
+  .sx__title {
+    max-width: 11.6em;
+    margin-bottom: 40px;
+    font-size: clamp(36px, 3.334vw, 48px);
+    line-height: 1.125;
+    letter-spacing: -0.01em;
+    color: #000;
+  }
+
+  .sx__lede {
+    max-width: 371px;
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .sx__illus--a img {
+    opacity: 0.1;
+  }
+
+  .sx__illus--b img {
+    opacity: 0.2;
+  }
+
+  .sx__shade {
+    background:
+      linear-gradient(180deg, #000 -12%, transparent 32%, transparent 73%, #000 121%),
+      var(--solar-overlay-photo);
+  }
+
+  .sx__headline {
+    font-size: clamp(34px, 3.334vw, 48px);
+    line-height: 1.125;
+  }
+
+  .sx__copy {
+    left: calc(var(--edge) + 7px);
+    top: max(108px, 12.1vh);
+    width: min(521px, calc(100% - 2 * var(--edge)));
+  }
+
+  .sx__copy p {
+    font-size: 20px;
+    line-height: 30px;
+  }
+
+  .sx__copy,
+  .sx__steps {
+    --edge: clamp(24px, 6.042vw, 87px);
+  }
+
+  .sx__steps {
+    gap: var(--space-24);
+    padding: 0;
+  }
+
+  .sx__line {
+    margin-bottom: 14px;
+  }
+
+  .sx__line::before {
+    top: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .sx__num {
+    margin-bottom: var(--space-12);
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  .sx__label {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  /* ==========================================================================
+     Carousel (services, and the trust cards on Product Overview)
+     ========================================================================== */
+  .cx,
+  .cx .svc-card {
+    --cw: min(698px, calc(100vw - 2 * var(--gutter)));
+  }
+
+  .cx {
+    --gap: clamp(64px, 14.31vw, 206px);
+  }
+
+  .cx__stage>.container {
+    top: clamp(98px, 11.5vh, 124px);
+  }
+
+  .page-services .cx__stage>.container {
+    padding-left: calc(var(--gutter) + 22px);
+  }
+
+  .cx__title {
+    font-size: clamp(32px, 2.778vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.005em;
+    color: #000;
+  }
+
+  /* cards sit just below the middle; on short screens they clear the title */
+  .cx__track {
+    padding-top: max(5.6vh, 760px - 100vh);
+  }
+
+  .cx .svc-card {
+    height: 307px;
+  }
+
+  .cx--trust {
+    --gap: clamp(48px, 8.334vw, 120px);
+  }
+
+  .cx--trust .svc-card {
+    gap: 22px;
+    padding: 27px 45px 25px 25px;
+    border-radius: var(--radius-24);
+  }
+
+  .cx--trust .svc-card__body {
+    align-content: space-between;
+    padding: 23px 0 24px;
+  }
+
+  .cx--trust .svc-card__icon {
+    width: 110px;
+    height: 110px;
+  }
+
+  .cx--trust .svc-card__copy {
+    max-width: 300px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  /* ==========================================================================
+     Product Overview — hero
+     ========================================================================== */
+  .ph {
+    min-height: clamp(540px, 42.92vw, 618px);
+    background: var(--ink);
+  }
+
+  .ph__media {
+    background: var(--ink);
+  }
+
+  .ph__tile {
+    left: calc(50% + min(11.18vw, 161px));
+    margin-top: calc(var(--tile) / -2 + 24px);
+  }
+
+  .ph__inner {
+    padding: clamp(140px, 13.62vw, 196px) 0 clamp(90px, 10.14vw, 146px);
+  }
+
+  .ph__title {
+    max-width: min(704px, 52vw);
+    margin-bottom: var(--space-24);
+    font-size: clamp(38px, 3.889vw, 56px);
+    line-height: 1.1072;
+    letter-spacing: -0.01em;
+  }
+
+  .ph__field {
+    max-width: min(626px, 50vw);
+  }
+
+  .ph__input svg {
+    width: 20px;
+    height: 20px;
+    color: var(--solar-text);
+  }
+
+  .ph__input:focus-within {
+    border-color: var(--blue);
+    box-shadow: var(--solar-ring);
+  }
+
+  .ph__input input,
+  .inv-search input {
+    line-height: 24px;
+    color: var(--solar-text);
+  }
+
+  .ph__input input::placeholder,
+  .inv-search input::placeholder {
+    color: var(--solar-text-body);
+    opacity: 1;
+  }
+
+  .ph__input input {
+    align-self: stretch;
+  }
+
+  .ph__submit {
+    min-width: 113px;
+    padding-inline: 23px;
+  }
+
+  /* ==========================================================================
+     Category tiles
+     ========================================================================== */
+  .pcats {
+    padding: var(--space-64) 0;
+  }
+
+  .pcats__title,
+  .pcats--compact .pcats__title {
+    margin-bottom: var(--space-16);
+    font-size: 32px;
+    line-height: 40px;
+    letter-spacing: 0;
+    color: #000;
+  }
+
+  .pcat,
+  .pcat-sm {
+    color: #000;
+  }
+
+  .pcat:hover,
+  .pcat-sm:hover {
+    background: var(--solar-yellow-hover);
+    box-shadow: none;
+  }
+
+  .pcat__media {
+    aspect-ratio: 576 / 251;
+  }
+
+  .pcat__bar {
+    padding: 8px 16px 0 0;
+  }
+
+  .pcat__icon {
+    width: 71px;
+    height: 71px;
+  }
+
+  .pcat__glyph {
+    width: 36px;
+    height: 36px;
+    stroke-width: 1.2;
+  }
+
+  .pcat__name,
+  .pcat-sm__name {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .pcat__arrow,
+  .pcat-sm__arrow {
+    width: 36px;
+    height: 36px;
+    margin-right: -3px;
+    color: var(--solar-cobalt);
+  }
+
+  /* 1.6px at this size */
+  .pcat__arrow path,
+  .pcat-sm__arrow path {
+    stroke-width: 0.9;
+  }
+
+  .pcats--white {
+    padding: var(--space-48) 0;
+  }
+
+  .pcats--compact .pcats__grid {
+    gap: var(--space-16);
+  }
+
+  .pcat-sm {
+    gap: var(--space-16);
+    padding: 8px 24px 8px 8px;
+  }
+
+  .pcat-sm__media {
+    width: 123px;
+  }
+
+  /* ==========================================================================
+     CTA banner
+     ========================================================================== */
+  .pcta {
+    padding: 0 0 var(--space-64);
+  }
+
+  .pcta__grid,
+  .pdd {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 364px);
+  }
+
+  .pcta__card {
+    justify-content: flex-start;
+    padding: clamp(32px, 3.334vw, 48px);
+    border-radius: var(--radius-24);
+    background: var(--solar-sand);
+  }
+
+  .pcta__title {
+    margin-bottom: var(--space-16);
+    font-size: clamp(30px, 2.778vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.005em;
+    color: #000;
+  }
+
+  .pcta__copy {
+    max-width: 724px;
+    margin-bottom: var(--space-24);
+    font-size: 18px;
+    line-height: 27px;
+    color: var(--solar-text-body);
+  }
+
+  .pcta__btn {
+    margin-top: auto;
+  }
+
+  .pcta__card--dark {
+    background: var(--ink);
+  }
+
+  .pcta__card--dark .pcta__title,
+  .pcta__card--dark .pcta__copy {
+    max-width: 724px;
+    color: var(--white);
+  }
+
+  .pcta__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+  }
+
+  /* ==========================================================================
+     Product Category — hero
+     ========================================================================== */
+  .chero {
+    height: clamp(520px, 44.8vw, 645px);
+    background: var(--ink);
+  }
+
+  .chero__shade {
+    background: linear-gradient(91.5deg, rgba(0, 0, 0, 0.6) 52%, rgba(0, 0, 0, 0) 108%);
+  }
+
+  .chero__frame path {
+    stroke-width: 3.27;
+  }
+
+  .chero__frame i,
+  .cempty__dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 1.3px;
+  }
+
+  /* the text sits 5px below the frame's centre */
+  .chero__text {
+    padding-top: 11px;
+  }
+
+  .crumbs {
+    gap: 9px;
+    margin-bottom: 25px;
+    line-height: 16px;
+  }
+
+  .crumbs svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .crumbs a {
+    opacity: 1;
+  }
+
+  /* 48px targets around the breadcrumb links */
+  .crumbs a,
+  .pcrumbs a,
+  .pds__dl {
+    position: relative;
+  }
+
+  .crumbs a::after,
+  .pcrumbs a::after {
+    content: "";
+    position: absolute;
+    inset: -16px 0;
+  }
+
+  .chero__title {
+    margin-bottom: var(--space-12);
+    line-height: 1.125;
+    letter-spacing: -0.01em;
+  }
+
+  .chero__lede {
+    max-width: 554px;
+    font-size: 16px;
+    line-height: 24px;
+    color: var(--white);
+  }
+
+  /* ==========================================================================
+     Product Category — filter bar
+     ========================================================================== */
+  .inv {
+    padding-bottom: var(--space-48);
+  }
+
+  .inv-filters {
+    margin-top: -70px;
+    border-color: var(--solar-border);
+    border-radius: var(--radius-8);
+    box-shadow: none;
+  }
+
+  .inv-filters.is-stuck {
+    border-color: var(--solar-border);
+    box-shadow: 0 22px 44px -24px rgba(0, 18, 31, 0.3);
+  }
+
+  .inv-search:focus-within,
+  .inv-select select:focus-visible {
+    border-color: var(--blue);
+    box-shadow: var(--solar-ring);
+  }
+
+  .inv-search svg {
+    width: 20px;
+    height: 20px;
+    color: var(--solar-text);
+  }
+
+  .inv-select {
+    color: var(--solar-text);
+  }
+
+  .inv-select select {
+    line-height: 24px;
+    color: var(--solar-text);
+  }
+
+  .inv-select select:hover {
+    border-color: var(--solar-text);
+  }
+
+  .inv-filters__selects .inv-select:nth-child(1) {
+    width: 170px;
+  }
+
+  .inv-filters__selects .inv-select:nth-child(2) {
+    width: 168px;
+  }
+
+  .inv-filters__selects .inv-select:nth-child(3) {
+    width: 156px;
+  }
+
+  .inv-more {
+    min-width: 164px;
+    padding: 0 12px;
+    font-family: var(--f-label);
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+  }
+
+  .inv-more:hover {
+    background: rgba(0, 37, 62, 0.06);
+    color: var(--solar-text);
+  }
+
+  .inv-more:focus-visible {
+    box-shadow: var(--solar-ring);
+  }
+
+  .inv-chips {
+    gap: 12px 16px;
+  }
+
+  .inv-chips__list {
+    gap: 12px;
+  }
+
+  .inv-chip,
+  .inv-modal__body .inv-chip {
+    height: 48px;
+    padding: 0 16px;
+    border-color: var(--solar-border);
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    color: var(--solar-text);
+  }
+
+  .inv-chip svg,
+  .inv-modal__body .inv-chip svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .inv-chip:hover {
+    border-color: var(--solar-text);
+  }
+
+  .inv-clear {
+    min-height: 48px;
+    font-weight: 500;
+    line-height: 20px;
+    text-decoration: none;
+  }
+
+  .inv-clear:hover {
+    text-decoration: underline;
+  }
+
+  /* ==========================================================================
+     Product Category — inventory table
+     ========================================================================== */
+  .inv-layout {
+    margin-top: var(--space-24);
+  }
+
+  .inv-head {
+    align-items: center;
+    margin-bottom: var(--space-16);
+  }
+
+  .inv-head__title {
+    font-size: 24px;
+    line-height: 30px;
+    color: var(--solar-text);
+  }
+
+  .inv-head__count {
+    line-height: 20px;
+    color: var(--solar-text-subtle);
+  }
+
+  .inv-sort .mono {
+    font-family: var(--f-display);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--solar-text-subtle);
+  }
+
+  .inv-sort .inv-select {
+    width: 152px;
+  }
+
+  /* 152 for "Relevance"; grows so the longer options aren't cut off */
+  @supports (field-sizing: content) {
+    .inv-sort .inv-select {
+      width: auto;
+      min-width: 152px;
+    }
+
+    .inv-sort .inv-select select {
+      field-sizing: content;
+    }
+  }
+
+  .inv-table-wrap {
+    border-color: var(--solar-border);
+  }
+
+  .inv-table thead th {
+    height: 40px;
+    font-weight: 400;
+    line-height: 16px;
+    color: var(--solar-text);
+  }
+
+  .inv-table thead th,
+  .inv-table tbody th,
+  .inv-table td {
+    padding-inline: 0 12px;
+  }
+
+  .inv-table thead th:first-child,
+  .inv-table tbody th:first-child,
+  .inv-table td:first-child {
+    padding-left: 16px;
+  }
+
+  .inv-table tbody th,
+  .inv-table td {
+    height: 69px;
+    border-color: var(--solar-border);
+    line-height: 20px;
+    color: var(--solar-text);
+  }
+
+  /* Figma's column positions; the last column takes what's left */
+  .inv-table:not(.pdi-table) thead th:nth-child(1) {
+    width: 268px;
+  }
+
+  .inv-table:not(.pdi-table) thead th:nth-child(2) {
+    width: 96px;
+  }
+
+  .inv-table:not(.pdi-table) thead th:nth-child(3) {
+    width: 176px;
+  }
+
+  .inv-table:not(.pdi-table) thead th:nth-child(4) {
+    width: 157px;
+  }
+
+  .inv-table:not(.pdi-table) thead th:nth-child(5) {
+    width: 99px;
+  }
+
+  /* 48px targets: part numbers in the table, options in the filters modal */
+  .inv-part,
+  .inv-check {
+    position: relative;
+  }
+
+  .inv-part::after {
+    content: "";
+    position: absolute;
+    inset: -14px 0;
+  }
+
+  .inv-check::after {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+
+  .inv-maker {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--solar-text-subtle);
+  }
+
+  .inv-table .inv-num {
+    font-size: 14px;
+    letter-spacing: 0.06em;
+  }
+
+  .inv-dl svg {
+    color: var(--solar-text);
+  }
+
+  .inv-dl {
+    min-height: 48px;
+    padding-left: 4px;
+  }
+
+  .inv-load {
+    margin-top: var(--space-16);
+  }
+
+  .inv-load .btn {
+    min-width: 144px;
+  }
+
+  .inv-empty p {
+    line-height: 24px;
+  }
+
+  .inv-empty strong {
+    color: var(--solar-text);
+  }
+
+  /* status badges */
+  .stock {
+    gap: 8px;
+    height: 28px;
+    padding: 0 12px;
+    border: 0;
+    background: var(--solar-muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .stock i {
+    width: 7px;
+    height: 7px;
+  }
+
+  .stock--in {
+    color: var(--solar-in-stock);
+  }
+
+  .stock--eta {
+    color: var(--solar-low-stock);
+  }
+
+  .stock--out {
+    gap: 4px;
+    height: 24px;
+    padding: 0 8px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--solar-out-of-stock);
+  }
+
+  .stock--out i {
+    width: 6px;
+    height: 6px;
+  }
+
+  /* ==========================================================================
+     Product Category — filters modal
+     ========================================================================== */
+  .inv-modal {
+    --modal-top: clamp(0px, 9.5vh - 48px, 49px);
+    padding: 48px var(--gutter);
+  }
+
+  .inv-modal__dialog {
+    max-height: min(830px, 100dvh - 96px - var(--modal-top));
+  }
+
+  .inv-modal__head {
+    padding: 8px 12px 8px 24px;
+  }
+
+  .inv-modal__close {
+    width: 48px;
+    height: 48px;
+    margin-right: 0;
+    border-radius: 50%;
+  }
+
+  .inv-modal__body {
+    padding: 24px 24px 16px;
+  }
+
+  .inv-modal__show {
+    min-width: 212px;
+  }
+
+  .inv-group__list {
+    gap: 16px 12px;
+    max-height: 144px;
+    padding: 8px 16px;
+  }
+
+  .inv-check__box svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* 20px handles: the track height and the 10px overhang follow from them */
+  .inv-range {
+    padding: 16px;
+  }
+
+  .inv-range__track {
+    height: 20px;
+    margin: 2px 10px 18px;
+  }
+
+  .inv-range__track::before,
+  .inv-range__track::after {
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 2px;
+  }
+
+  .inv-range__track::before {
+    left: -10px;
+    right: -10px;
+  }
+
+  .inv-range__track::after {
+    background: var(--solar-blue-dark);
+  }
+
+  .inv-range__track input {
+    inset: 0 -10px;
+    width: calc(100% + 20px);
+  }
+
+  .inv-range__track input::-webkit-slider-runnable-track {
+    height: 20px;
+  }
+
+  .inv-range__track input::-moz-range-track {
+    height: 20px;
+  }
+
+  .inv-range__track input::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--solar-blue-dark);
+  }
+
+  .inv-range__track input::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: var(--solar-blue-dark);
+  }
+
+  .inv-range__fields {
+    gap: 12px;
+  }
+
+  .inv-range__field {
+    height: 48px;
+    padding: 0 12px;
+  }
+
+  .inv-range__name,
+  .inv-range__unit {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .inv-range__field input {
+    font-family: var(--f-mono);
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  /* ==========================================================================
+     Product Category — nothing listed
+     ========================================================================== */
+  .cempty {
+    padding-bottom: var(--space-64);
+  }
+
+  .cempty__card {
+    align-content: space-between;
+    min-height: 400px;
+    margin-top: calc(-1 * clamp(80px, 8.334vw, 120px));
+    padding: clamp(32px, 3.334vw, 48px);
+    border-radius: var(--radius-24);
+    color: #000;
+    box-shadow: none;
+  }
+
+  .cempty__title {
+    margin-bottom: var(--space-16);
+    font-size: clamp(30px, 2.778vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.005em;
+  }
+
+  .cempty__copy {
+    max-width: 668px;
+    font-size: 16px;
+    line-height: 24px;
+    color: #000;
+  }
+
+  .cempty__label {
+    margin-bottom: var(--space-16);
+    line-height: 16px;
+    letter-spacing: 0.08em;
+    opacity: 1;
+  }
+
+  .cempty__links {
+    gap: var(--space-16);
+  }
+
+  .cempty__links a {
+    height: 54px;
+    padding: 0 16px;
+    border: 1px solid var(--solar-border);
+    border-radius: var(--radius-32);
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0.06em;
+    color: #000;
+  }
+
+  .cempty__links a:hover {
+    background: var(--solar-muted);
+  }
+
+  .cempty__icon {
+    width: clamp(130px, 13.62vw, 196px);
+  }
+
+  .cempty__dots {
+    margin: 17px 0 22px;
+  }
+
+  /* ==========================================================================
+     Product Detail — hero
+     ========================================================================== */
+  .pdh {
+    color: #000;
+  }
+
+  .pdh__art {
+    top: clamp(84px, 7.8vw, 112px);
+  }
+
+  .pdh__inner {
+    padding: 122px 0 61px;
+  }
+
+  .pcrumbs {
+    color: #000;
+  }
+
+  .pdh__brand {
+    height: 40px;
+    margin: 50px 0 16px;
+    letter-spacing: 0.04em;
+  }
+
+  .pdh__title {
+    font-size: clamp(40px, 3.889vw, 56px);
+    line-height: 1.1072;
+  }
+
+  .pdh__desc {
+    font-size: 20px;
+    line-height: 30px;
+  }
+
+  .pspec {
+    gap: var(--space-24);
+  }
+
+  .pspec dd {
+    display: flex;
+    align-items: center;
+    font-size: clamp(20px, 1.667vw, 24px);
+    line-height: 30px;
+  }
+
+  .pspec .stock {
+    height: 28px;
+    padding: 0 12px;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .pspec .stock--in {
+    background: var(--solar-in-stock);
+  }
+
+  .pspec .stock--eta {
+    background: var(--solar-low-stock);
+  }
+
+  .pspec .stock--out {
+    background: var(--solar-out-of-stock);
+  }
+
+  /* ==========================================================================
+     Product Detail — inventory, CTA, specifications
+     ========================================================================== */
+  .psec__title {
+    margin-bottom: var(--space-24);
+    font-size: clamp(32px, 2.778vw, 40px);
+    letter-spacing: -0.005em;
+  }
+
+  .pdi {
+    padding: var(--space-64) 0;
+  }
+
+  .pdi .psec__title {
+    color: #000;
+  }
+
+  .pdi .inv-table-wrap {
+    border-radius: var(--radius-16);
+  }
+
+  .pdi-table thead th {
+    height: 48px;
+    color: #000;
+  }
+
+  .pdi-table thead th,
+  .pdi-table td,
+  .pdi-table td:first-child,
+  .pdi-table thead th:first-child {
+    padding: 0 24px;
+  }
+
+  .pdi-table td,
+  .pdi-table td:first-child {
+    height: 61px;
+    font-size: 16px;
+    line-height: 24px;
+    color: #000;
+  }
+
+  .pdi-table thead th:not(:first-child),
+  .pdi-table td:not(:first-child) {
+    padding-left: 0;
+  }
+
+  .pdi-table thead th:first-child {
+    width: 26.34%;
+  }
+
+  .pdi-table td:first-child {
+    width: 26.34%;
+  }
+
+  .pdi-table thead th:nth-child(2),
+  .pdi-table thead th:nth-child(3),
+  .pdi-table td:nth-child(2),
+  .pdi-table td:nth-child(3) {
+    width: 24.33%;
+  }
+
+  .yesno {
+    color: #000;
+  }
+
+  .yesno svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .yesno--yes svg {
+    color: var(--solar-in-stock);
+  }
+
+  .yesno--no svg {
+    color: var(--solar-out-of-stock);
+  }
+
+  .pdd,
+  .pds {
+    margin-top: var(--space-64);
+  }
+
+  .pds__head {
+    align-items: flex-start;
+  }
+
+  .pds__dl {
+    min-height: 46px;
+    font-size: 18px;
+    line-height: 24px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    color: #000;
+  }
+
+  .pds__dl::after {
+    content: "";
+    position: absolute;
+    inset: -1px 0;
+  }
+
+  .pds__grid {
+    gap: var(--space-16);
+  }
+
+  .pds__card {
+    padding: 24px 24px 12px;
+    border-radius: var(--radius-16);
+  }
+
+  .pds__card h3 {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--solar-border);
+    line-height: 26px;
+    color: #000;
+  }
+
+  /* the first row's top line lands on the heading's, so only one shows */
+  .pds__card dl {
+    column-gap: var(--space-32);
+    margin-top: -1px;
+  }
+
+  .pds__card dl div {
+    padding: 12px 0;
+    border-color: var(--solar-border);
+    line-height: 20px;
+  }
+
+  .pds__card dt {
+    color: var(--solar-text-body);
+  }
+
+  .pds__card dd {
+    color: #000;
+  }
+
+  /* ==========================================================================
+     Product Detail — related products
+     ========================================================================== */
+  .pdr {
+    background: var(--ink);
+    padding: var(--space-64) 0;
+  }
+
+  .pdr__band::after {
+    background:
+      linear-gradient(90deg, #181818 6%, rgba(24, 24, 24, 0) 40%, rgba(24, 24, 24, 0) 86%, #181818 100%),
+      linear-gradient(180deg, rgba(24, 24, 24, 0) 55%, #181818 100%);
+  }
+
+  .pdr__grid {
+    gap: var(--space-16);
+  }
+
+  .rcard {
+    padding: 24px;
+    border: 1px solid var(--solar-border);
+    border-radius: var(--radius-16);
+    color: #000;
+  }
+
+  .rcard__title {
+    margin: 12px 0 16px;
+    font-size: clamp(20px, 1.667vw, 24px);
+    line-height: 1.25;
+  }
+
+  .rcard__specs {
+    padding: 16px 0;
+    border-color: var(--solar-border);
+    line-height: 20px;
+  }
+
+  .rcard__specs dt {
+    margin-bottom: 8px;
+    color: var(--solar-text-body);
+  }
+
+  .rcard__foot {
+    padding-top: 16px;
+  }
+
+  .rcard__link::after {
+    content: "";
+    position: absolute;
+    inset: -12px 0;
+  }
+
+  .rcard__link {
+    position: relative;
+    font-size: 18px;
+    line-height: 24px;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+}
+
+/* ==========================================================================
+   Narrower desktops: the nav tightens so its three parts never touch
+   ========================================================================== */
+@media (min-width: 901px) and (max-width: 1279px) {
+  .nav__brand {
+    gap: 12px;
+  }
+
+  .nav__brand .logo {
+    --logo-w: 120px;
+  }
+
+  .nav__switch-item {
+    padding: 0 9px;
+  }
+
+  .nav__links a {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .nav__cta {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1020px) {
+  .nav__brand {
+    gap: 10px;
+  }
+
+  .nav__brand .logo {
+    --logo-w: 100px;
+  }
+
+  .nav__switch-item {
+    padding: 0 6px;
+  }
+
+  .nav__links a {
+    padding: 0 9px;
+  }
+
+  .nav__cta {
+    padding-inline: 14px;
+  }
+}
+
+/* short laptop screens: the pinned rows close up so they clear the nav */
+@media (min-width: 901px) and (max-height: 760px) {
+  .stat {
+    padding: 14px 0 15px;
+  }
+
+  .stat--detail {
+    padding: 16px 0 17px;
+  }
+}
+
+/* Figma's column positions for the facts bar, once there's room for them */
+@media (min-width: 1200px) {
+  .pspec:has(> :nth-child(6)) {
+    display: grid;
+    grid-template-columns:
+      minmax(max-content, 261fr) minmax(max-content, 151fr) minmax(max-content, 218fr)
+      minmax(max-content, 127fr) minmax(max-content, 247fr) minmax(max-content, 148fr);
+    gap: 0;
+  }
+
+  .pspec:has(> :nth-child(6)) > div:not(:last-child) {
+    padding-right: 24px;
+  }
+}
+
+/* ==========================================================================
+   Product Detail on phones: the black nav is desktop only for now, so the
+   mobile page keeps its white one until its own mobile pass
+   ========================================================================== */
+@media (max-width: 900px) {
+  body:has(.pdh) .nav.is-plain .nav__brand {
+    color: var(--white);
+  }
+
+  body:has(.pdh) .nav.is-plain:not(.menu-open) .nav__menu {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--white);
+  }
+
+  body:has(.pdh) .nav.is-plain .nav__switch {
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+
+  body:has(.pdh) .nav.is-plain .nav__switch-item.is-active {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  body:has(.pdh) .nav.is-plain .nav__switch-item:not(.is-active):hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
